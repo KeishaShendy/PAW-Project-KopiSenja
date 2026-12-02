@@ -1,5 +1,5 @@
 // WAJIB DI BARIS PALING ATAS: Memuat variabel environment dari file .env (API Key Gemini)
-require('dotenv').config(); 
+require('dotenv').config();
 
 const express = require('express');
 const app = express();
@@ -24,8 +24,13 @@ app.use(requestLogger);
 app.use('/', indexRoutes); // Rute utama dan CRUD (Katalog Menu)
 app.use('/api/chat', chatRoutes); // Tambahan: Rute khusus untuk generate teks promosi AI
 
-// Jalankan Server
-app.listen(port, () => {
-    console.log(`Server Kopi Senja berjalan di http://localhost:${port}`);
-    console.log(`Status API AI: ${process.env.GEMINI_API_KEY ? 'Terhubung (API Key Ditemukan)' : 'API Key Belum Disetting'}`);
-});
+// Jalankan Server (hanya saat dijalankan langsung dengan node app.js, bukan saat testing)
+if (require.main === module) {
+    app.listen(port, () => {
+        console.log(`Server Kopi Senja berjalan di http://localhost:${port}`);
+        console.log(`Status API AI: ${process.env.GEMINI_API_KEY ? 'Terhubung (API Key Ditemukan)' : 'API Key Belum Disetting'}`);
+    });
+}
+
+// Tambahan untuk Week 11: Export app agar bisa diuji oleh Supertest (Integration Testing)
+module.exports = app;
