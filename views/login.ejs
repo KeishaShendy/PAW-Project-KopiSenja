@@ -1,0 +1,64 @@
+<%- include('partials/head', { pageTitle: 'Login Admin Portal' }) %>
+<div class="min-h-screen grid grid-cols-1 lg:grid-cols-2">
+  <div class="relative hidden lg:flex flex-col justify-between p-12 text-white bg-cover bg-center"
+       style="background-image: linear-gradient(135deg, rgba(15,23,42,0.88), rgba(45,28,16,0.82)), url('https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1200&q=80');">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-xl bg-white text-[#0F172A] flex items-center justify-center font-extrabold text-lg">KS</div>
+      <div>
+        <div class="font-bold text-lg leading-tight">Kopi Senja</div>
+        <div class="text-xs text-slate-300">AI Marketing & Menu SaaS</div>
+      </div>
+    </div>
+
+    <div class="max-w-lg space-y-6">
+      <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur border border-white/15 text-xs font-medium text-amber-200">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Terintegrasi Google Gemini & Telegram Bot
+      </span>
+      <h1 class="text-4xl font-extrabold leading-tight">Kelola Menu & Promosi Kedai Kopi Lebih Cerdas.</h1>
+      <p class="text-sm text-slate-300 leading-relaxed">
+        Platform administrasi modern untuk katalog minuman & makanan, pembuatan caption promosi otomatis berbasis AI, serta distribusi instan ke channel Telegram pelanggan Kopi Senja.
+      </p>
+      <div class="grid grid-cols-3 gap-6 pt-4 border-t border-white/15">
+        <div><div class="text-2xl font-extrabold">32+</div><div class="text-xs text-slate-300">Menu Terkelola</div></div>
+        <div><div class="text-2xl font-extrabold">128</div><div class="text-xs text-slate-300">Caption AI Dibuat</div></div>
+        <div><div class="text-2xl font-extrabold text-emerald-400">98.4%</div><div class="text-xs text-slate-300">Terkirim Telegram</div></div>
+      </div>
+    </div>
+    <div class="text-xs text-slate-400">Jl. Brawijaya, Tamantirto, Kasihan, Bantul, Yogyakarta</div>
+  </div>
+
+  <div class="flex items-center justify-center p-6 sm:p-12 bg-[#F8F5F0]">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-lg border border-[#EDE7DD] p-8 space-y-6">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#0F172A] text-white flex items-center justify-center font-extrabold text-sm">KS</div>
+        <div><div class="font-bold text-slate-900">Kopi Senja</div><div class="text-xs text-slate-500">Admin Portal</div></div>
+      </div>
+      <div>
+        <h2 class="text-2xl font-extrabold">Selamat Datang Kembali</h2>
+        <p class="text-sm text-slate-500 mt-1">Masuk ke dashboard admin untuk mengelola katalog & promosi AI.</p>
+      </div>
+      <form action="/login" method="POST" class="space-y-4">
+        <div>
+          <label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase mb-1.5">Email atau Username</label>
+          <input type="email" name="email" value="admin@kopisenja.id" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F172A]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold tracking-wider text-slate-500 uppercase mb-1.5">Password</label>
+          <input id="passIn" type="password" name="password" value="kopisenja2026" required class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F172A]" />
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <label class="inline-flex items-center gap-2 text-slate-600"><input type="checkbox" checked class="accent-[#6B4423]" /> Ingat saya</label>
+          <a href="#" onclick="alert('Mode Demo: Langsung klik Masuk ke Dashboard.'); return false;" class="font-semibold text-[#6B4423] hover:underline">Lupa Password?</a>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-sm font-semibold flex items-center justify-center gap-2 transition">
+          <span>Masuk ke Dashboard</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </form>
+      <div class="p-3.5 rounded-xl bg-[#FAF6F0] border border-[#EAE0D2] text-xs text-slate-600">
+        <strong class="text-slate-800">Mode Demo Aktif:</strong> Kredensial admin sudah terisi otomatis. Klik <strong>Masuk ke Dashboard</strong> untuk menjelajahi seluruh fitur aplikasi.
+      </div>
+    </div>
+  </div>
+</div>
+<script>if (window.lucide) lucide.createIcons();</script>
+</body></html>

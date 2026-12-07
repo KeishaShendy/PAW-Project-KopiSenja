@@ -1,0 +1,106 @@
+<%
+  const current = typeof activePage !== 'undefined' ? activePage : 'dashboard';
+  const menuCount = typeof totalMenu !== 'undefined' ? totalMenu : 0;
+  const navClass = (name) =>
+    current === name
+      ? 'bg-slate-800/90 text-white font-semibold shadow-sm'
+      : 'text-slate-400 hover:bg-slate-800/50 hover:text-slate-100';
+%>
+
+<aside class="fixed inset-y-0 left-0 z-40 w-64 bg-[#0F172A] text-white flex flex-col border-r border-slate-800">
+  <div class="px-5 py-5 flex items-center gap-3 border-b border-slate-800/80">
+    <div class="w-10 h-10 rounded-xl bg-white text-[#0F172A] flex items-center justify-center font-extrabold text-base">KS</div>
+    <div>
+      <div class="font-bold text-base leading-tight">Kopi Senja</div>
+      <div class="text-xs text-slate-400">Admin Dashboard</div>
+    </div>
+  </div>
+
+  <nav class="flex-1 overflow-y-auto sidebar-scroll px-3 py-4 space-y-5 text-sm">
+    <div>
+      <p class="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Overview</p>
+      <a href="/" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <%= navClass('dashboard') %>">
+        <i data-lucide="layout-grid" class="w-4 h-4"></i><span>Dashboard</span>
+      </a>
+    </div>
+
+    <div>
+      <p class="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Manajemen Menu</p>
+      <div class="space-y-1">
+        <a href="/produk" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition <%= navClass('katalog') %>">
+          <span class="flex items-center gap-3"><i data-lucide="utensils" class="w-4 h-4"></i><span>Katalog Menu</span></span>
+          <% if (menuCount > 0) { %>
+            <span class="text-xs bg-slate-700/80 text-slate-200 px-2 py-0.5 rounded-full"><%= menuCount %></span>
+          <% } %>
+        </a>
+        <a href="/produk/tambah" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <%= navClass('tambah') %>">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i><span>Tambah Menu</span>
+        </a>
+      </div>
+    </div>
+
+    <div>
+      <p class="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">AI Marketing</p>
+      <div class="space-y-1">
+        <a href="/ai-promo" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition <%= navClass('ai-promo') %>">
+          <span class="flex items-center gap-3"><i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i><span>AI Promo Generator</span></span>
+          <span class="text-[10px] font-bold bg-[#6B4423] text-amber-100 px-1.5 py-0.5 rounded-md">AI</span>
+        </a>
+        <a href="/riwayat" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <%= navClass('riwayat') %>">
+          <i data-lucide="history" class="w-4 h-4"></i><span>Riwayat Promosi</span>
+        </a>
+        <a href="/kampanye" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <%= navClass('kampanye') %>">
+          <i data-lucide="megaphone" class="w-4 h-4"></i><span>Manajemen Kampanye</span>
+        </a>
+      </div>
+    </div>
+
+    <div>
+      <p class="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Distribusi</p>
+      <a href="/telegram" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition <%= navClass('telegram') %>">
+        <span class="flex items-center gap-3"><i data-lucide="send" class="w-4 h-4"></i><span>Integrasi Telegram</span></span>
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      </a>
+    </div>
+
+    <div>
+      <p class="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Analitik</p>
+      <a href="/laporan" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <%= navClass('laporan') %>">
+        <i data-lucide="bar-chart-2" class="w-4 h-4"></i><span>Laporan & Statistik</span>
+      </a>
+    </div>
+
+    <div>
+      <p class="px-3 mb-2 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">Pengaturan</p>
+      <div class="space-y-1">
+        <a href="/outlet" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <%= navClass('outlet') %>">
+          <i data-lucide="store" class="w-4 h-4"></i><span>Profil Outlet</span>
+        </a>
+        <a href="/pengaturan" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <%= navClass('pengaturan') %>">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i><span>Pengaturan AI & Sistem</span>
+        </a>
+        <a href="/pengguna" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition <%= navClass('pengguna') %>">
+          <i data-lucide="users" class="w-4 h-4"></i><span>Manajemen Pengguna</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="p-3 border-t border-slate-800/90 space-y-2">
+    <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-800/60">
+      <div class="w-9 h-9 rounded-full bg-amber-600 text-white font-bold flex items-center justify-center text-sm">RP</div>
+      <div class="min-w-0">
+        <p class="text-sm font-semibold truncate">Raka Pratama</p>
+        <p class="text-xs text-slate-400 truncate">Super Admin</p>
+      </div>
+    </div>
+    <div class="grid grid-cols-2 gap-1 text-xs">
+      <a href="/pengguna" class="flex items-center justify-center gap-1.5 py-2 rounded-lg text-slate-300 hover:bg-slate-800 transition">
+        <i data-lucide="user-cog" class="w-3.5 h-3.5"></i><span>Akun</span>
+      </a>
+      <a href="/login" class="flex items-center justify-center gap-1.5 py-2 rounded-lg text-rose-400 hover:bg-rose-500/10 transition">
+        <i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>Logout</span>
+      </a>
+    </div>
+  </div>
+</aside>

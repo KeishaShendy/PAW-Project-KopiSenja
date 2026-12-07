@@ -1,0 +1,66 @@
+<%- include('partials/head') %>
+<%- include('partials/sidebar') %>
+<%- include('partials/topbar') %>
+
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-extrabold"><%= pageTitle %></h1>
+    <p class="text-sm text-slate-500 mt-0.5">Kelola konfigurasi dan operasional Kopi Senja secara terpusat.</p>
+  </div>
+
+  <% if (mode === 'kampanye') { %>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="ks-card p-5 space-y-2">
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-700">Aktif</span>
+        <h3 class="font-bold text-base pt-1">Promo Nugas Sore (Kopi + Pastry)</h3>
+        <p class="text-xs text-slate-500">Diskon 15% setiap pembelian Americano / Aren Latte + Butter Croissant pukul 15.00–19.00 WIB.</p>
+      </div>
+      <div class="ks-card p-5 space-y-2">
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700">Terjadwal</span>
+        <h3 class="font-bold text-base pt-1">Paket Makan Siang Mahasiswa</h3>
+        <p class="text-xs text-slate-500">Chicken Katsu Rice Bowl + Es Teh / Americano hanya Rp 38.000 khusus hari kerja.</p>
+      </div>
+      <div class="ks-card p-5 space-y-2">
+        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Draft</span>
+        <h3 class="font-bold text-base pt-1">Weekend Pasta & Coffee</h3>
+        <p class="text-xs text-slate-500">Bundling Spaghetti Carbonara + Caramel Macchiato untuk pengunjung akhir pekan.</p>
+      </div>
+    </div>
+
+  <% } else if (mode === 'outlet') { %>
+    <div class="ks-card p-6 max-w-2xl space-y-4">
+      <div><label class="text-xs font-bold">Nama Outlet</label><input type="text" value="Kopi Senja Coffee Shop — Tamantirto" class="w-full mt-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+      <div><label class="text-xs font-bold">Alamat</label><input type="text" value="Jl. Brawijaya, Tamantirto, Kasihan, Bantul, Yogyakarta" class="w-full mt-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+      <div class="grid grid-cols-2 gap-4">
+        <div><label class="text-xs font-bold">Jam Buka</label><input type="text" value="08:00 - 23:00 WIB" class="w-full mt-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+        <div><label class="text-xs font-bold">Channel Telegram</label><input type="text" value="@KopiSenjaJogja_Promo" class="w-full mt-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm" /></div>
+      </div>
+      <button onclick="alert('Profil outlet tersimpan!')" class="px-5 py-2.5 rounded-xl bg-[#0F172A] text-white text-xs font-bold">Simpan Profil Outlet</button>
+    </div>
+
+  <% } else if (mode === 'pengaturan') { %>
+    <div class="ks-card p-6 max-w-2xl space-y-4">
+      <div class="flex items-center justify-between p-4 rounded-xl bg-[#FAF6F0]">
+        <div><p class="font-bold text-sm">Status Google Gemini API</p><p class="text-xs text-slate-500">Model aktif: <strong><%= geminiModel %></strong></p></div>
+        <span class="px-3 py-1 rounded-full text-xs font-bold <%= hasApiKey ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700' %>">
+          <%= hasApiKey ? 'Terhubung' : 'Belum Disetting' %>
+        </span>
+      </div>
+      <p class="text-xs text-slate-500">Pengaturan API Key dikelola aman melalui file <code>.env</code> pada server backend.</p>
+    </div>
+
+  <% } else { %>
+    <div class="ks-card overflow-hidden">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-[#EDE7DD] text-[11px] uppercase text-slate-400">
+          <tr><th class="px-5 py-4">Nama</th><th class="px-5 py-4">Email</th><th class="px-5 py-4">Peran</th><th class="px-5 py-4">Status</th></tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          <tr><td class="px-5 py-4 font-bold">Raka Pratama</td><td class="px-5 py-4">admin@kopisenja.id</td><td class="px-5 py-4">Super Admin</td><td class="px-5 py-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700">Aktif</span></td></tr>
+          <tr><td class="px-5 py-4 font-bold">Admin Konten Senja</td><td class="px-5 py-4">marketing@kopisenja.id</td><td class="px-5 py-4">Content & Promo</td><td class="px-5 py-4"><span class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700">Aktif</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

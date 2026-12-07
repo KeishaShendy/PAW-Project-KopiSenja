@@ -1,0 +1,79 @@
+<%- include('partials/head') %>
+<%- include('partials/sidebar') %>
+<%- include('partials/topbar') %>
+
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-extrabold">Integrasi Telegram</h1>
+    <p class="text-sm text-slate-500 mt-0.5">Kelola koneksi bot Telegram dan konfigurasi broadcast promosi otomatis.</p>
+  </div>
+
+  <!-- Banner Status Bot -->
+  <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div class="flex items-center gap-4">
+      <div class="w-12 h-12 rounded-xl bg-emerald-600 text-white flex items-center justify-center"><i data-lucide="send" class="w-5 h-5"></i></div>
+      <div>
+        <h2 class="font-bold text-emerald-950">Bot Telegram Terhubung (@KopiSenjaPromoBot)</h2>
+        <p id="botTestMsg" class="text-xs text-emerald-700 mt-0.5">Webhook aktif &bull; Siap mengirim broadcast ke <%= telegramConfig.channelName %></p>
+      </div>
+    </div>
+    <button id="btnTestBot" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+      Uji Koneksi Bot
+    </button>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="ks-card p-6 space-y-5">
+      <h3 class="font-bold text-base border-b border-slate-100 pb-3">Konfigurasi Bot & Channel</h3>
+      <div>
+        <label class="block text-xs font-bold mb-1.5">Bot Token (Terenkripsi)</label>
+        <input type="text" readonly value="<%= telegramConfig.maskedToken %>" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono text-slate-600" />
+        <p class="text-[11px] text-slate-400 mt-1">Demi keamanan, token diatur melalui file <code>.env</code> (TELEGRAM_BOT_TOKEN).</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold mb-1.5">Channel / Grup Tujuan</label>
+          <input type="text" readonly value="<%= telegramConfig.channelName %>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1.5">Chat ID</label>
+          <input type="text" readonly value="<%= telegramConfig.chatId %>" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+      </div>
+      <div class="space-y-2.5 pt-2">
+        <p class="text-xs font-bold">Format Pesan Otomatis</p>
+        <label class="flex items-center gap-2.5 text-sm text-slate-700"><input type="checkbox" checked class="accent-[#6B4423]" /> Sertakan foto produk resolusi tinggi</label>
+        <label class="flex items-center gap-2.5 text-sm text-slate-700"><input type="checkbox" checked class="accent-[#6B4423]" /> Tampilkan harga menu secara otomatis</label>
+      </div>
+    </div>
+
+    <div class="ks-card p-6 space-y-4">
+      <h3 class="font-bold text-base border-b border-slate-100 pb-3">Riwayat Pengiriman Telegram</h3>
+      <div class="space-y-3">
+        <% if (telegramHistories.length === 0) { %>
+          <p class="text-sm text-slate-400">Belum ada broadcast Telegram tercatat.</p>
+        <% } %>
+        <% telegramHistories.forEach(item => { %>
+          <div class="p-3.5 rounded-xl bg-[#FAF6F0] flex items-center justify-between gap-3">
+            <div>
+              <p class="font-bold text-sm"><%= item.menuName %></p>
+              <p class="text-xs text-slate-500"><%= item.waktu %> &bull; <%= telegramConfig.channelName %></p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold <%= item.status === 'Gagal' ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700' %>">
+              <%= item.status %>
+            </span>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.getElementById('btnTestBot').addEventListener('click', async () => {
+    const res = await fetch('/api/chat/telegram/test');
+    const data = await res.json();
+    document.getElementById('botTestMsg').textContent = data.message;
+  });
+</script>
+<%- include('partials/footer') %>

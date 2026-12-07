@@ -1,215 +1,142 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Katalog Menu - Kopi Senja</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>body.modal-open { overflow: hidden; }</style>
-</head>
-<body class="bg-gray-50 text-gray-800 font-sans flex h-screen overflow-hidden">
+<%- include('partials/head') %>
+<%- include('partials/sidebar') %>
+<%- include('partials/topbar') %>
 
-    <!-- SIDEBAR KIRI -->
-    <aside class="w-64 bg-[#111827] text-white flex flex-col h-full shadow-lg z-10 flex-shrink-0">
-        <div class="p-6 flex items-center gap-3">
-            <div class="bg-white text-[#111827] font-extrabold text-xl p-2 rounded-md">KS</div>
-            <h1 class="text-xl font-bold tracking-wide">Kopi Senja</h1>
-        </div>
-        <nav class="flex-1 mt-4 px-4 space-y-2">
-            <a href="/" class="block px-4 py-3 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition">Dasbor</a>
-            <a href="/produk" class="block px-4 py-3 rounded-lg bg-gray-800 text-white font-semibold transition shadow-inner">Etalase Menu</a>
-            <a href="/riwayat" class="block px-4 py-3 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition">Riwayat Promo</a>
-            <a href="/pengaturan" class="block px-4 py-3 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition">Pengaturan</a>
-        </nav>
-    </aside>
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-extrabold">Katalog Menu</h1>
+      <p class="text-sm text-slate-500 mt-0.5">Kelola daftar kopi, non-kopi, pastry, dan makanan berat Kopi Senja.</p>
+    </div>
+    <a href="/produk/tambah" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+      <i data-lucide="plus" class="w-4 h-4"></i><span>Tambah Menu Baru</span>
+    </a>
+  </div>
 
-    <!-- AREA KONTEN UTAMA -->
-    <main class="flex-1 h-full overflow-y-auto p-10 relative">
-        <div class="flex justify-between items-center mb-8 border-b border-gray-200 pb-6">
-            <div>
-                <h2 class="text-3xl font-bold text-gray-900 mb-1">Katalog Menu</h2>
-                <p class="text-gray-500 text-sm">Kelola daftar makanan dan minuman.</p>
-            </div>
-            <a href="/produk/tambah" class="bg-emerald-500 hover:bg-emerald-600 text-white px-5 py-2.5 rounded-lg font-bold shadow-md transition flex items-center gap-2">
-                + Tambah Menu Baru
-            </a>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-            <% menus.forEach(menu => { %>
-            <div class="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-shadow p-4 flex flex-col border border-gray-100">
-                <div class="w-full h-48 bg-gray-200 rounded-xl mb-4 overflow-hidden relative">
-                    <img src="<%= menu.gambar %>" alt="<%= menu.nama %>" class="w-full h-full object-cover">
-                </div>
-                <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1"><%= menu.kategori %></p>
-                <h3 class="text-lg font-bold text-gray-900 mb-2 leading-tight"><%= menu.nama %></h3>
-                <div class="flex justify-between items-end mb-5">
-                    <p class="text-xl font-extrabold text-emerald-500">Rp <%= menu.harga %></p>
-                    <p class="text-xs font-semibold text-orange-500 bg-orange-50 px-2 py-1 rounded">Stok: <%= menu.stok %></p>
-                </div>
-                <div class="mt-auto space-y-2">
-                    <div class="flex gap-2">
-                        <a href="/produk/edit/<%= menu.id %>" class="flex-1 bg-amber-400 hover:bg-amber-500 text-white text-center text-sm font-bold py-2.5 rounded-lg transition shadow-sm">Edit</a>
-                        <button onclick="hapusMenu('<%= menu.id %>')" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white text-center text-sm font-bold py-2.5 rounded-lg transition shadow-sm">Hapus</button>
-                    </div>
-                    <button onclick="openAI('<%= menu.nama %>', '<%= menu.gambar %>')" class="w-full bg-[#111827] hover:bg-gray-800 text-white text-center text-sm font-bold py-3 rounded-lg transition shadow-md flex items-center justify-center gap-2">
-                        ✨ Buat Promo AI
-                    </button>
-                </div>
-            </div>
-            <% }) %>
-        </div>
-    </main>
-
-    <!-- MODAL AI (Tanpa Instagram, Fokus Telegram) -->
-    <div id="aiModal" class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50 p-4 backdrop-blur-sm transition-opacity">
-        <div class="bg-white rounded-[24px] shadow-2xl w-full max-w-xl relative overflow-hidden flex flex-col max-h-[90vh]">
-            <div class="px-8 py-5 border-b border-gray-100 flex justify-between items-center bg-white sticky top-0 z-10">
-                <h3 class="text-xl font-extrabold text-gray-800 flex items-center gap-2">✨ Buat Promosi AI</h3>
-                <button onclick="closeModal()" class="text-gray-400 hover:bg-gray-100 hover:text-gray-700 p-2 rounded-full font-bold text-xl transition">&times;</button>
-            </div>
-
-            <div class="p-8 overflow-y-auto">
-                <div class="bg-slate-50 p-4 rounded-2xl mb-6 border border-slate-100 flex gap-4 items-center">
-                    <img id="modalMenuImg" src="" class="w-16 h-16 rounded-xl object-cover shadow-sm">
-                    <div>
-                        <p class="text-[11px] text-gray-500 font-bold uppercase tracking-wider mb-1">Target Promosi:</p>
-                        <p id="modalMenuName" class="text-lg font-bold text-gray-900">Nama Menu</p>
-                    </div>
-                </div>
-
-                <div id="aiFormSection">
-                    <label class="block text-sm font-bold text-gray-700 mb-3">Platform Distribusi</label>
-                    <div class="bg-sky-50 border-2 border-sky-500 text-sky-700 p-3 rounded-xl font-bold mb-6 flex items-center gap-2">
-                        <span>✈️</span> Telegram Broadcast (Otomatis)
-                    </div>
-
-                    <label class="block text-sm font-bold text-gray-700 mb-3">Gaya Bahasa (Tone of Voice)</label>
-                    <div class="grid grid-cols-2 gap-3 mb-8">
-                        <button type="button" onclick="selectTone('Santai / Gen-Z ✌️')" class="py-3 border-2 border-blue-500 bg-blue-50 text-blue-700 font-bold rounded-xl transition tone-btn">Santai / Gen-Z ✌️</button>
-                        <button type="button" onclick="selectTone('Hard Selling 🔥')" class="py-3 border-2 border-gray-200 text-gray-500 font-bold rounded-xl transition hover:border-gray-300 tone-btn">Hard Selling 🔥</button>
-                        <button type="button" onclick="selectTone('Lucu / Pantun 😂')" class="py-3 border-2 border-gray-200 text-gray-500 font-bold rounded-xl transition hover:border-gray-300 tone-btn">Lucu / Pantun 😂</button>
-                        <button type="button" onclick="selectTone('Estetik / Puitis ☕')" class="py-3 border-2 border-gray-200 text-gray-500 font-bold rounded-xl transition hover:border-gray-300 tone-btn">Estetik / Puitis ☕</button>
-                    </div>
-
-                    <button onclick="generateAI()" class="w-full bg-[#111827] hover:bg-gray-800 text-white font-bold py-4 rounded-xl transition shadow-lg flex items-center justify-center gap-2 text-lg">
-                        Generate Teks Sekarang 🚀
-                    </button>
-                </div>
-
-                <div id="aiLoadingSection" class="hidden flex-col items-center justify-center py-12">
-                    <div class="animate-spin rounded-full h-16 w-16 border-t-4 border-b-4 border-blue-500 mb-6"></div>
-                    <h4 class="font-bold text-gray-800 text-2xl mb-2">Otak AI Sedang Berpikir...</h4>
-                    <p id="loadingTextDynamic" class="text-gray-500 text-center font-medium">Meracik kata-kata ajaib...</p>
-                </div>
-
-                <div id="aiResultSection" class="hidden flex-col">
-                    <div class="flex justify-between items-center mb-3">
-                        <p class="text-sm font-bold text-blue-600 flex items-center gap-1">✓ Teks Promosi Siap!</p>
-                        <button onclick="resetModal()" class="text-xs font-bold text-slate-400 hover:text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg transition">← Generate Ulang</button>
-                    </div>
-                    
-                    <textarea id="aiResultText" class="w-full h-64 p-5 border-2 border-slate-100 rounded-2xl mb-5 text-sm text-slate-700 focus:outline-none bg-slate-50 resize-none leading-relaxed"></textarea>
-                    
-                    <div class="flex gap-3">
-                        <button onclick="copyText()" class="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition shadow-md flex items-center justify-center gap-2">
-                            📋 Salin Teks (Copy)
-                        </button>
-                        <button onclick="shareToTelegram()" class="flex-[0.7] bg-sky-500 hover:bg-sky-600 text-white font-bold py-4 rounded-xl transition shadow-md flex items-center justify-center gap-2">
-                            ✈️ Kirim ke Telegram
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
+  <!-- Filter Bar -->
+  <div class="ks-card p-4 flex flex-wrap items-center gap-3">
+    <div class="relative flex-1 min-w-[200px]">
+      <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+      <input id="searchInput" type="text" placeholder="Cari nama minuman atau makanan..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F172A]" />
     </div>
 
-    <script>
-        async function hapusMenu(id) {
-            if(confirm('Yakin ingin menghapus data menu ini?')) {
-                const res = await fetch(`/api/produk/${id}`, { method: 'DELETE' });
-                if(res.ok) window.location.reload();
-            }
-        }
+    <select id="categoryFilter" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+      <option value="">Kategori: Semua</option>
+      <% categories.forEach(cat => { %>
+        <option value="<%= cat %>">Kategori: <%= cat %></option>
+      <% }) %>
+    </select>
 
-        let currentMenuName = '';
-        let currentTone = 'Santai / Gen-Z ✌️';
-        let latestAiReply = '';
+    <select id="statusFilter" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+      <option value="">Status: Semua</option>
+      <option value="Tersedia">Status: Tersedia</option>
+      <option value="Stok Menipis">Status: Stok Menipis</option>
+      <option value="Habis">Status: Habis</option>
+    </select>
 
-        function openAI(name, imgUrl) {
-            currentMenuName = name;
-            document.getElementById('modalMenuName').innerText = name;
-            document.getElementById('modalMenuImg').src = imgUrl;
-            document.body.classList.add('modal-open');
-            document.getElementById('aiModal').classList.remove('hidden');
-            document.getElementById('aiModal').classList.add('flex');
-            resetModal();
-        }
+    <select id="sortFilter" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+      <option value="az">Urutkan: Nama A-Z</option>
+      <option value="za">Urutkan: Nama Z-A</option>
+      <option value="cheap">Harga Termurah</option>
+      <option value="expensive">Harga Termahal</option>
+    </select>
+  </div>
 
-        function closeModal() {
-            document.body.classList.remove('modal-open');
-            document.getElementById('aiModal').classList.add('hidden');
-            document.getElementById('aiModal').classList.remove('flex');
-        }
+  <!-- Grid Kartu Produk -->
+  <div id="productGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+    <% products.forEach(item => {
+      const badgeColor = item.statusStok === 'Habis'
+        ? 'bg-rose-100 text-rose-700'
+        : item.statusStok === 'Stok Menipis'
+          ? 'bg-amber-100 text-amber-800'
+          : 'bg-emerald-100 text-emerald-700';
+    %>
+      <div class="product-card ks-card overflow-hidden flex flex-col"
+           data-name="<%= (item.nama || '').toLowerCase() %>"
+           data-category="<%= item.kategori || '' %>"
+           data-status="<%= item.statusStok %>"
+           data-price="<%= Number(item.harga) || 0 %>">
+        <div class="relative h-52 bg-slate-100">
+          <img src="<%= item.gambar || 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80' %>" alt="<%= item.nama %>" class="w-full h-full object-cover" />
+          <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#0F172A]/85 text-white text-[11px] font-bold uppercase tracking-wide">
+            <%= item.kategori %>
+          </span>
+          <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-bold <%= badgeColor %>">
+            <%= item.statusStok %>
+          </span>
+        </div>
 
-        function resetModal() {
-            document.getElementById('aiFormSection').classList.remove('hidden');
-            document.getElementById('aiResultSection').classList.add('hidden');
-            document.getElementById('aiResultSection').classList.remove('flex');
-            document.getElementById('aiLoadingSection').classList.add('hidden');
-            document.getElementById('aiLoadingSection').classList.remove('flex');
-            selectTone('Santai / Gen-Z ✌️');
-        }
+        <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+          <div>
+            <h3 class="font-bold text-lg text-slate-900"><%= item.nama %></h3>
+            <% if (item.deskripsi) { %>
+              <p class="text-xs text-slate-500 mt-1 line-clamp-2"><%= item.deskripsi %></p>
+            <% } %>
+            <div class="flex items-center justify-between mt-3">
+              <span class="text-lg font-extrabold text-emerald-600">Rp <%= Number(item.harga).toLocaleString('id-ID') %></span>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#FAF6F0] text-[#6B4423] border border-[#EAE0D2]">Stok: <%= item.stok %></span>
+            </div>
+          </div>
 
-        function selectTone(tone) {
-            currentTone = tone;
-            document.querySelectorAll('.tone-btn').forEach(btn => {
-                btn.className = "py-3 border-2 border-gray-200 text-gray-500 font-bold rounded-xl transition hover:border-gray-300 tone-btn";
-            });
-            event.target.className = "py-3 border-2 border-blue-500 bg-blue-50 text-blue-700 font-bold rounded-xl transition tone-btn";
-        }
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <div class="grid grid-cols-2 gap-2">
+              <a href="/produk/edit/<%= item.id %>" class="py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>Edit</span>
+              </a>
+              <form action="/produk/hapus/<%= item.id %>" method="POST" onsubmit="return confirm('Hapus menu <%= item.nama %>?')">
+                <button type="submit" class="w-full py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i><span>Hapus</span>
+                </button>
+              </form>
+            </div>
+            <a href="/ai-promo?menuId=<%= item.id %>" class="w-full py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i><span>Buat Promo AI</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
 
-        async function generateAI() {
-            document.getElementById('aiFormSection').classList.add('hidden');
-            document.getElementById('aiLoadingSection').classList.remove('hidden');
-            document.getElementById('aiLoadingSection').classList.add('flex');
-            document.getElementById('loadingTextDynamic').innerText = `Meracik kata-kata bergaya ${currentTone} untuk Telegram...`;
+  <!-- Info Paginasi -->
+  <div class="flex items-center justify-between text-xs text-slate-500 pt-2">
+    <span id="countInfo">Menampilkan <%= products.length %> menu</span>
+  </div>
+</div>
 
-            try {
-                const response = await fetch('/api/chat', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ menuName: currentMenuName, platform: 'Telegram', tone: currentTone })
-                });
-                const result = await response.json();
+<script>
+  const searchIn = document.getElementById('searchInput');
+  const catIn = document.getElementById('categoryFilter');
+  const statusIn = document.getElementById('statusFilter');
+  const sortIn = document.getElementById('sortFilter');
+  const grid = document.getElementById('productGrid');
+  const countInfo = document.getElementById('countInfo');
 
-                document.getElementById('aiLoadingSection').classList.add('hidden');
-                document.getElementById('aiLoadingSection').classList.remove('flex');
-                document.getElementById('aiResultSection').classList.remove('hidden');
-                document.getElementById('aiResultSection').classList.add('flex');
+  function filterAndSort() {
+    const q = searchIn.value.toLowerCase();
+    const cat = catIn.value;
+    const st = statusIn.value;
+    const cards = Array.from(document.querySelectorAll('.product-card'));
 
-                if (result.success) {
-                    latestAiReply = result.data.reply;
-                    document.getElementById('aiResultText').value = latestAiReply;
-                } else {
-                    document.getElementById('aiResultText').value = "Error: " + result.error;
-                }
-            } catch (error) {
-                alert("Gagal terhubung ke API. Pastikan node app.js menyala.");
-                resetModal();
-            }
-        }
+    let visible = 0;
+    cards.forEach((c) => {
+      const ok = c.dataset.name.includes(q)
+        && (!cat || c.dataset.category === cat)
+        && (!st || c.dataset.status === st);
+      c.style.display = ok ? '' : 'none';
+      if (ok) visible++;
+    });
 
-        function copyText() {
-            const text = document.getElementById('aiResultText');
-            text.select();
-            navigator.clipboard.writeText(text.value);
-            alert("✨ Teks berhasil disalin ke clipboard!");
-        }
+    cards.sort((a, b) => {
+      if (sortIn.value === 'az') return a.dataset.name.localeCompare(b.dataset.name);
+      if (sortIn.value === 'za') return b.dataset.name.localeCompare(a.dataset.name);
+      if (sortIn.value === 'cheap') return Number(a.dataset.price) - Number(b.dataset.price);
+      return Number(b.dataset.price) - Number(a.dataset.price);
+    }).forEach((c) => grid.appendChild(c));
 
-        function shareToTelegram() {
-            window.open(`https://t.me/share/url?url=${encodeURIComponent(latestAiReply)}`, '_blank');
-        }
-    </script>
-</body>
-</html>
+    countInfo.textContent = `Menampilkan ${visible} dari ${cards.length} menu`;
+  }
+
+  [searchIn, catIn, statusIn, sortIn].forEach((el) => el.addEventListener('input', filterAndSort));
+</script>
+<%- include('partials/footer') %>

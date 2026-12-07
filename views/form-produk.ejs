@@ -1,0 +1,119 @@
+<%- include('partials/head') %>
+<%- include('partials/sidebar') %>
+<%- include('partials/topbar') %>
+
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-extrabold"><%= isEdit ? 'Edit Menu' : 'Tambah Menu Baru' %></h1>
+    <p class="text-sm text-slate-500 mt-0.5">Tambahkan atau perbarui menu kopi, non-kopi, pastry, dan makanan Kopi Senja.</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    <form action="<%= isEdit ? '/produk/edit/' + produk.id : '/produk/tambah' %>" method="POST" class="ks-card p-6 lg:col-span-2 space-y-5">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold mb-1.5">Nama Menu *</label>
+          <input id="inNama" type="text" name="nama" required value="<%= produk.nama || '' %>" placeholder="Cth: Chicken Katsu Rice Bowl / Hazelnut Latte"
+                 class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1.5">Kategori *</label>
+          <select id="inKategori" name="kategori" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+            <% categories.forEach(cat => { %>
+              <option value="<%= cat %>" <%= produk.kategori === cat ? 'selected' : '' %>><%= cat %></option>
+            <% }) %>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold mb-1.5">Harga (Rp) *</label>
+          <input id="inHarga" type="number" name="harga" required value="<%= produk.harga || 25000 %>"
+                 class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1.5">Stok (Cup / Porsi) *</label>
+          <input id="inStok" type="number" name="stok" required value="<%= typeof produk.stok !== 'undefined' ? produk.stok : 25 %>"
+                 class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold mb-1.5">URL Foto Produk</label>
+        <input id="inGambar" type="url" name="gambar" value="<%= produk.gambar || 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=800&q=80' %>"
+               class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+        <div class="flex flex-wrap items-center gap-2 mt-2 text-xs">
+          <span class="text-slate-400">Pilih cepat foto:</span>
+          <button type="button" onclick="setPhoto('https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=800&q=80')" class="px-2.5 py-1 rounded-lg bg-[#F3EBE1] text-[#6B4423] font-semibold">Es Kopi Susu</button>
+          <button type="button" onclick="setPhoto('https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=800&q=80')" class="px-2.5 py-1 rounded-lg bg-[#F3EBE1] text-[#6B4423] font-semibold">Pastry</button>
+          <button type="button" onclick="setPhoto('https://images.unsplash.com/photo-1580476262798-bddd9f4b7369?auto=format&fit=crop&w=800&q=80')" class="px-2.5 py-1 rounded-lg bg-[#F3EBE1] text-[#6B4423] font-semibold">Rice Bowl</button>
+          <button type="button" onclick="setPhoto('https://images.unsplash.com/photo-1612874742237-6526221588e3?auto=format&fit=crop&w=800&q=80')" class="px-2.5 py-1 rounded-lg bg-[#F3EBE1] text-[#6B4423] font-semibold">Pasta</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold mb-1.5">Deskripsi Produk</label>
+        <textarea name="deskripsi" rows="3" placeholder="Jelaskan cita rasa dan keunggulan menu ini..."
+                  class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm"><%= produk.deskripsi || '' %></textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold mb-1.5">Komposisi / Bahan Utama</label>
+        <input type="text" name="komposisi" value="<%= produk.komposisi || '' %>" placeholder="Cth: Nasi Putih, Ayam Katsu, Saus Teriyaki / Espresso, Fresh Milk"
+               class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-2">
+        <a href="/produk" class="px-5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-600 hover:bg-slate-50">Batal</a>
+        <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-sm font-semibold">
+          <%= isEdit ? 'Simpan Perubahan' : 'Simpan Menu' %>
+        </button>
+      </div>
+    </form>
+
+    <!-- Live Preview Kartu Produk -->
+    <div class="ks-card p-5 space-y-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Preview Kartu Produk</p>
+      <div class="rounded-2xl overflow-hidden border border-[#EDE7DD]">
+        <div class="relative h-48 bg-slate-100">
+          <img id="prevImg" src="<%= produk.gambar || 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&w=800&q=80' %>" class="w-full h-full object-cover" />
+          <span id="prevCat" class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#0F172A]/85 text-white text-[11px] font-bold"><%= produk.kategori || 'Kopi Susu' %></span>
+          <span id="prevStatus" class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-[11px] font-bold">Tersedia</span>
+        </div>
+        <div class="p-4">
+          <h3 id="prevNama" class="font-bold text-base"><%= produk.nama || 'Nama Menu Baru' %></h3>
+          <div class="flex items-center justify-between mt-3">
+            <span id="prevHarga" class="font-extrabold text-emerald-600">Rp <%= Number(produk.harga || 25000).toLocaleString('id-ID') %></span>
+            <span id="prevStok" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#FAF6F0] text-[#6B4423]">Stok: <%= typeof produk.stok !== 'undefined' ? produk.stok : 25 %></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function updatePreview() {
+    const nama = document.getElementById('inNama').value || 'Nama Menu Baru';
+    const cat = document.getElementById('inKategori').value;
+    const harga = Number(document.getElementById('inHarga').value) || 0;
+    const stok = Number(document.getElementById('inStok').value) || 0;
+    const img = document.getElementById('inGambar').value;
+
+    document.getElementById('prevNama').textContent = nama;
+    document.getElementById('prevCat').textContent = cat;
+    document.getElementById('prevHarga').textContent = 'Rp ' + harga.toLocaleString('id-ID');
+    document.getElementById('prevStok').textContent = 'Stok: ' + stok;
+    if (img) document.getElementById('prevImg').src = img;
+
+    const st = document.getElementById('prevStatus');
+    st.textContent = stok <= 0 ? 'Habis' : stok <= 10 ? 'Stok Menipis' : 'Tersedia';
+    st.className = 'absolute top-3 right-3 px-2.5 py-1 rounded-lg text-[11px] font-bold ' +
+      (stok <= 0 ? 'bg-rose-100 text-rose-700' : stok <= 10 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-700');
+  }
+  function setPhoto(url) { document.getElementById('inGambar').value = url; updatePreview(); }
+  ['inNama', 'inKategori', 'inHarga', 'inStok', 'inGambar'].forEach((id) => document.getElementById(id).addEventListener('input', updatePreview));
+  updatePreview();
+</script>
+<%- include('partials/footer') %>

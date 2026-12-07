@@ -1,0 +1,96 @@
+<%
+  const sectionName = typeof breadcrumbParent !== 'undefined' ? breadcrumbParent : 'Overview';
+  const currentName = typeof breadcrumbCurrent !== 'undefined' ? breadcrumbCurrent : 'Dashboard';
+  const nowFallback = new Date();
+  const pastFallback = new Date(nowFallback.getTime() - 30 * 24 * 60 * 60 * 1000);
+  const activeDate = typeof selectedDate !== 'undefined' ? selectedDate : nowFallback.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+  const maxAllowed = typeof maxDate !== 'undefined' ? maxDate : nowFallback.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+  const minAllowed = typeof minDate !== 'undefined' ? minDate : pastFallback.toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
+  const warningMsg = typeof dateWarning !== 'undefined' ? dateWarning : '';
+%>
+
+<div class="pl-64 min-h-screen flex flex-col">
+  <header class="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur border-b border-[#EDE7DD] px-6 flex items-center justify-between">
+    <div class="flex items-center gap-2 text-sm">
+      <span class="text-slate-400"><%= sectionName %></span>
+      <span class="text-slate-300">&rsaquo;</span>
+      <span class="font-semibold text-slate-900"><%= currentName %></span>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <a href="/ai-promo" class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-semibold transition shadow-sm">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-400"></i>
+        <span>Buat Promo AI</span>
+      </a>
+
+      <!-- Kapsul Tanggal Manual Tervalidasi (Klik di mana saja untuk buka kalender) -->
+      <div
+        onclick="const p = document.getElementById('globalDatePicker'); if (p && p.showPicker) { p.showPicker(); } else if (p) { p.focus(); }"
+        class="hidden sm:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#F8F5F0] hover:bg-[#EFE8DD] border border-[#E7DFD3] text-xs font-medium text-slate-700 cursor-pointer transition focus-within:ring-2 focus-within:ring-[#6B4423]/30"
+        title="Klik untuk memilih tanggal operasional (maksimal hari ini)"
+      >
+        <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#6B4423] shrink-0 pointer-events-none"></i>
+        <input
+          id="globalDatePicker"
+          type="date"
+          value="<%= activeDate %>"
+          min="<%= minAllowed %>"
+          max="<%= maxAllowed %>"
+          onclick="event.stopPropagation(); if (this.showPicker) this.showPicker();"
+          class="bg-transparent text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer"
+        />
+      </div>
+
+      <a href="/riwayat" title="Riwayat Promo" class="relative p-2 rounded-full hover:bg-slate-100 text-slate-600 transition">
+        <i data-lucide="bell" class="w-5 h-5"></i>
+        <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500"></span>
+      </a>
+    </div>
+  </header>
+
+  <% if (warningMsg) { %>
+    <div id="dateAlertBanner" class="mx-6 mt-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between">
+      <span><strong>Validasi Tanggal:</strong> <%= warningMsg %></span>
+      <button type="button" onclick="document.getElementById('dateAlertBanner').remove()" class="font-bold px-2">&times;</button>
+    </div>
+  <% } %>
+
+  <main class="flex-1 p-6 lg:p-8 max-w-7xl w-full mx-auto">
+
+<script>
+  (function () {
+    const picker = document.getElementById('globalDatePicker');
+    if (!picker) return;
+
+    const minVal = picker.getAttribute('min');
+    const maxVal = picker.getAttribute('max');
+
+    const savedDate = sessionStorage.getItem('ks_selected_date');
+    const urlParams = new URLSearchParams(window.location.search);
+    if (!urlParams.has('tanggal') && savedDate && savedDate >= minVal && savedDate <= maxVal) {
+      picker.value = savedDate;
+    }
+
+    picker.addEventListener('change', function () {
+      const chosen = this.value;
+
+      if (!chosen || chosen > maxVal) {
+        alert('Standar Aplikasi: Tanggal tidak boleh maju lebih dari hari ini (' + maxVal + ').');
+        this.value = maxVal;
+        sessionStorage.setItem('ks_selected_date', maxVal);
+        return;
+      }
+
+      if (chosen < minVal) {
+        alert('Standar Aplikasi: Tanggal tidak boleh lebih lama dari batas operasional (' + minVal + ').');
+        this.value = maxVal;
+        sessionStorage.setItem('ks_selected_date', maxVal);
+        return;
+      }
+
+      sessionStorage.setItem('ks_selected_date', chosen);
+      urlParams.set('tanggal', chosen);
+      window.location.search = urlParams.toString();
+    });
+  })();
+</script>

@@ -1,81 +1,110 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Riwayat Promo - Kopi Senja</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body class="bg-gray-50 text-gray-800 font-sans flex h-screen overflow-hidden">
-    <!-- SIDEBAR -->
-    <aside class="w-64 bg-[#111827] text-white flex flex-col h-full shadow-lg z-10 flex-shrink-0">
-        <div class="p-6 flex items-center gap-3">
-            <div class="bg-white text-[#111827] font-extrabold text-xl p-2 rounded-md">KS</div>
-            <h1 class="text-xl font-bold tracking-wide">Kopi Senja</h1>
-        </div>
-        <nav class="flex-1 mt-4 px-4 space-y-2">
-            <a href="/" class="block px-4 py-3 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition">Dasbor</a>
-            <a href="/produk" class="block px-4 py-3 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition">Etalase Menu</a>
-            <a href="/riwayat" class="block px-4 py-3 rounded-lg bg-gray-800 text-white font-semibold transition shadow-inner">Riwayat Promo</a>
-            <a href="/pengaturan" class="block px-4 py-3 rounded-lg text-gray-400 hover:bg-gray-800 hover:text-white transition">Pengaturan</a>
-        </nav>
-    </aside>
+<%- include('partials/head') %>
+<%- include('partials/sidebar') %>
+<%- include('partials/topbar') %>
 
-    <!-- KONTEN -->
-    <main class="flex-1 h-full overflow-y-auto p-10">
-        <div class="mb-8">
-            <h2 class="text-3xl font-bold text-gray-900 mb-1">Riwayat Generasi Teks</h2>
-            <p class="text-gray-500 text-sm">Daftar riwayat caption promosi yang telah dibuat oleh AI.</p>
-        </div>
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-extrabold">Riwayat Generasi Promosi</h1>
+      <p class="text-sm text-slate-500 mt-0.5">Daftar seluruh caption promosi AI yang pernah dibuat dan didistribusikan.</p>
+    </div>
+    <a href="/ai-promo" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0F172A] text-white text-sm font-semibold">
+      <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i><span>Buat Promosi Baru</span>
+    </a>
+  </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <table class="w-full text-left border-collapse">
-                <thead class="bg-slate-50 border-b border-gray-100">
-                    <tr>
-                        <th class="p-4 font-bold text-gray-700 text-sm">Waktu</th>
-                        <th class="p-4 font-bold text-gray-700 text-sm">Menu Terkait</th>
-                        <th class="p-4 font-bold text-gray-700 text-sm">Platform</th>
-                        <th class="p-4 font-bold text-gray-700 text-sm">Cuplikan Caption</th>
-                        <th class="p-4 font-bold text-gray-700 text-sm text-center">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-100 text-sm">
-                    <% if (histories.length === 0) { %>
-                        <tr>
-                            <td colspan="5" class="p-8 text-center text-gray-400 font-medium">
-                                Belum ada riwayat promosi. Buat promo AI pertama Anda di halaman Etalase Menu!
-                            </td>
-                        </tr>
-                    <% } else { %>
-                        <% histories.forEach((item, index) => { %>
-                        <tr class="hover:bg-slate-50/50 transition">
-                            <td class="p-4 text-gray-500 whitespace-nowrap"><%= item.waktu %></td>
-                            <td class="p-4 font-bold text-gray-900 whitespace-nowrap"><%= item.menu %></td>
-                            <td class="p-4">
-                                <span class="bg-sky-100 text-sky-700 px-3 py-1 rounded-full font-bold text-xs"><%= item.platform %></span>
-                            </td>
-                            <td class="p-4 text-gray-600 truncate max-w-md"><%= item.caption %></td>
-                            <td class="p-4 text-center">
-                                <textarea id="caption-<%= index %>" class="hidden"><%= item.caption %></textarea>
-                                <button data-index="<%= index %>" onclick="copyCaption(this)" class="font-bold text-blue-600 hover:text-blue-800">Copy</button>
-                            </td>
-                        </tr>
-                        <% }) %>
-                    <% } %>
-                </tbody>
-            </table>
-            <div class="p-4 text-center bg-slate-50 text-gray-400 text-xs font-bold border-t border-gray-100">
-                Menampilkan <%= histories.length %> riwayat tersimpan
-            </div>
-        </div>
-    </main>
+  <div class="ks-card p-4 flex flex-wrap gap-3">
+    <input id="hSearch" type="text" placeholder="Cari menu atau isi caption..." class="flex-1 min-w-[200px] px-4 py-2 rounded-xl border border-slate-200 text-sm" />
+    <select id="hPlat" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+      <option value="">Platform: Semua</option>
+      <option value="Telegram">Telegram</option>
+      <option value="Instagram">Instagram</option>
+      <option value="WhatsApp">WhatsApp</option>
+      <option value="Facebook">Facebook</option>
+    </select>
+    <select id="hStat" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
+      <option value="">Status: Semua</option>
+      <option value="Terkirim">Terkirim</option>
+      <option value="Draft">Draft</option>
+      <option value="Gagal">Gagal</option>
+    </select>
+  </div>
 
-    <script>
-        function copyCaption(button) {
-            const index = button.getAttribute('data-index');
-            const text = document.getElementById(`caption-${index}`).value;
-            navigator.clipboard.writeText(text);
-            alert('✨ Caption berhasil disalin!');
-        }
-    </script>
-</body>
-</html>
+  <div class="ks-card overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="border-b border-[#EDE7DD] text-[11px] uppercase tracking-wider text-slate-400">
+        <tr>
+          <th class="px-5 py-4">Waktu</th>
+          <th class="px-5 py-4">Menu Terkait</th>
+          <th class="px-5 py-4">Platform</th>
+          <th class="px-5 py-4">Cuplikan Caption</th>
+          <th class="px-5 py-4">Status</th>
+          <th class="px-5 py-4 text-right">Aksi</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <% if (histories.length === 0) { %>
+          <tr><td colspan="6" class="px-5 py-8 text-center text-slate-400">Belum ada riwayat promosi.</td></tr>
+        <% } %>
+        <% histories.forEach(h => {
+          const stClass = h.status === 'Terkirim' ? 'bg-emerald-50 text-emerald-700' : h.status === 'Gagal' ? 'bg-rose-50 text-rose-700' : 'bg-amber-50 text-amber-700';
+        %>
+          <tr class="hist-row hover:bg-[#FAF6F0]/60"
+              data-text="<%= (h.menuName + ' ' + h.caption).toLowerCase() %>"
+              data-platform="<%= h.platform %>"
+              data-status="<%= h.status %>"
+              data-menu="<%= h.menuName %>"
+              data-caption="<%= h.caption %>">
+            <td class="px-5 py-4 text-xs text-slate-500 whitespace-nowrap"><%= h.waktu %></td>
+            <td class="px-5 py-4 font-bold"><%= h.menuName %></td>
+            <td class="px-5 py-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700"><%= h.platform %></span></td>
+            <td class="px-5 py-4 text-xs text-slate-600 max-w-xs truncate"><%= h.caption %></td>
+            <td class="px-5 py-4"><span class="px-2.5 py-1 rounded-full text-xs font-semibold <%= stClass %>"><%= h.status %></span></td>
+            <td class="px-5 py-4 text-right whitespace-nowrap space-x-3 text-xs font-bold">
+              <button type="button" onclick="copyFromRow(this)" class="text-blue-600 hover:underline">Copy</button>
+              <button type="button" onclick="detailFromRow(this)" class="text-[#6B4423] hover:underline">Detail</button>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Detail Caption -->
+<div id="detailModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4">
+    <div class="flex items-center justify-between">
+      <h3 id="modalTitle" class="font-bold text-lg"></h3>
+      <button type="button" onclick="document.getElementById('detailModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+    </div>
+    <p id="modalBody" class="text-sm text-slate-700 whitespace-pre-line bg-[#FAF6F0] p-4 rounded-xl"></p>
+  </div>
+</div>
+
+<script>
+  function copyFromRow(btn) {
+    const row = btn.closest('tr');
+    navigator.clipboard.writeText(row.dataset.caption || '');
+    alert('Caption berhasil disalin!');
+  }
+
+  function detailFromRow(btn) {
+    const row = btn.closest('tr');
+    document.getElementById('modalTitle').textContent = row.dataset.menu || '';
+    document.getElementById('modalBody').textContent = row.dataset.caption || '';
+    document.getElementById('detailModal').classList.remove('hidden');
+  }
+
+  function filterHist() {
+    const q = document.getElementById('hSearch').value.toLowerCase();
+    const p = document.getElementById('hPlat').value;
+    const s = document.getElementById('hStat').value;
+    document.querySelectorAll('.hist-row').forEach((r) => {
+      const ok = r.dataset.text.includes(q) && (!p || r.dataset.platform.includes(p)) && (!s || r.dataset.status === s);
+      r.style.display = ok ? '' : 'none';
+    });
+  }
+  ['hSearch', 'hPlat', 'hStat'].forEach((id) => document.getElementById(id).addEventListener('input', filterHist));
+</script>
+<%- include('partials/footer') %>

@@ -1,21 +1,36 @@
 const express = require('express');
 const router = express.Router();
-const WebController = require('../controllers/WebController');
-const ApiController = require('../controllers/ApiController');
+const saas = require('../controllers/saasController');
 
-// ROUTE HALAMAN FRONTEND (Web)
-router.get('/', WebController.renderDashboard);
-router.get('/produk', WebController.renderProduk);
-router.get('/produk/tambah', WebController.renderTambah);
-router.get('/produk/edit/:id', WebController.renderEdit);
-router.get('/riwayat', WebController.renderRiwayat); // Halaman Baru
-router.get('/pengaturan', WebController.renderPengaturan); // Halaman Baru
+// Autentikasi Demo
+router.get('/login', saas.renderLogin);
+router.post('/login', saas.handleLogin);
 
-// ROUTE ENDPOINT API (CRUD backend)
-router.use(express.json());
-router.get('/api/produk', ApiController.getProduk);
-router.post('/api/produk', ApiController.createProduk);
-router.put('/api/produk/:id', ApiController.updateProduk);
-router.delete('/api/produk/:id', ApiController.deleteProduk);
+// Overview
+router.get('/', saas.renderDashboard);
+
+// Manajemen Menu (Minuman & Makanan)
+router.get('/produk', saas.renderKatalog);
+router.get('/produk/tambah', saas.renderTambahMenu);
+router.post('/produk/tambah', saas.handleTambahMenu);
+router.get('/produk/edit/:id', saas.renderEditMenu);
+router.post('/produk/edit/:id', saas.handleEditMenu);
+router.post('/produk/hapus/:id', saas.handleHapusMenu);
+router.get('/produk/hapus/:id', saas.handleHapusMenu);
+
+// AI Marketing
+router.get('/ai-promo', saas.renderAiPromo);
+router.get('/riwayat', saas.renderRiwayat);
+router.get('/kampanye', saas.renderKampanye);
+
+// Distribusi & Analitik
+router.get('/telegram', saas.renderTelegram);
+router.get('/laporan', saas.renderLaporan);
+router.get('/laporan/ekspor', saas.handleEksporLaporan);
+
+// Pengaturan
+router.get('/outlet', saas.renderOutlet);
+router.get('/pengaturan', saas.renderPengaturan);
+router.get('/pengguna', saas.renderPengguna);
 
 module.exports = router;

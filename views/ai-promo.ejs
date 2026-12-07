@@ -1,0 +1,206 @@
+<%- include('partials/head') %>
+<%- include('partials/sidebar') %>
+<%- include('partials/topbar') %>
+
+<div class="space-y-6">
+  <div>
+    <h1 class="text-2xl font-extrabold">AI Promo Generator</h1>
+    <p class="text-sm text-slate-500 mt-0.5">Buat caption promosi minuman & makanan dalam hitungan detik sesuai karakter Kopi Senja.</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+    <!-- Form Pengaturan AI -->
+    <div class="ks-card p-6 lg:col-span-2 space-y-6">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">1. Pilih Produk dari Katalog</label>
+        <select id="menuSelect" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
+          <% products.forEach(p => { %>
+            <option value="<%= p.id %>"
+                    data-nama="<%= p.nama %>"
+                    data-kategori="<%= p.kategori %>"
+                    data-harga="<%= p.harga %>"
+                    data-gambar="<%= p.gambar %>"
+                    data-deskripsi="<%= p.deskripsi %>"
+                    data-komposisi="<%= p.komposisi %>"
+                    <%= String(p.id) === String(selectedId) ? 'selected' : '' %>>
+              <%= p.nama %> — Rp <%= Number(p.harga).toLocaleString('id-ID') %> (<%= p.kategori %>)
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">2. Platform Distribusi</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="platformGroup">
+          <% ['Telegram', 'Instagram', 'WhatsApp', 'Facebook'].forEach((plat, idx) => { %>
+            <button type="button" data-value="<%= plat %>"
+                    class="plat-btn px-4 py-3 rounded-xl border text-left text-sm font-semibold transition <%= idx === 0 ? 'border-blue-500 bg-blue-50/70 text-blue-700' : 'border-slate-200 hover:bg-slate-50 text-slate-700' %>">
+              <%= plat === 'Telegram' ? 'Telegram Broadcast (Otomatis)' : plat === 'Instagram' ? 'Instagram Feed / Story' : plat === 'WhatsApp' ? 'WhatsApp Blast' : 'Facebook Page' %>
+            </button>
+          <% }) %>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">3. Gaya Bahasa (Tone of Voice)</label>
+        <div class="flex flex-wrap gap-2.5" id="toneGroup">
+          <% ['Santai / Gen-Z', 'Hard Selling', 'Lucu / Pantun', 'Estetik / Puitis', 'Profesional'].forEach((t, idx) => { %>
+            <button type="button" data-value="<%= t %>"
+                    class="tone-btn px-4 py-2 rounded-xl border text-xs font-bold transition <%= idx === 0 ? 'bg-[#6B4423] text-white border-[#6B4423]' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50' %>">
+              <%= t %>
+            </button>
+          <% }) %>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Panjang Caption</label>
+          <select id="lengthSelect" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="Pendek">Pendek (2-3 kalimat)</option>
+            <option value="Sedang" selected>Sedang (1-2 paragraf)</option>
+            <option value="Panjang">Panjang (Storytelling)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Tujuan Promosi</label>
+          <select id="goalSelect" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm bg-white">
+            <option value="Menarik Pembelian">Menarik Pembelian</option>
+            <option value="Promo Menu Baru">Launching Menu Baru</option>
+            <option value="Diskon / Bundle Minum + Makan">Promo Bundle Minum + Makan</option>
+            <option value="Ajak Nongkrong / Nugas">Ajak Nongkrong & Nugas</option>
+          </select>
+        </div>
+      </div>
+
+      <button id="btnGenerate" type="button" class="w-full py-3.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-sm font-bold flex items-center justify-center gap-2 transition">
+        <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+        <span>Generate Caption AI Sekarang</span>
+      </button>
+
+      <!-- Area Hasil Output -->
+      <div id="resultBox" class="hidden p-5 rounded-2xl bg-[#FAF6F0] border border-[#E5D9C8] space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase text-[#6B4423]">Hasil Caption AI (Siap Edit & Kirim)</span>
+          <span id="broadcastStatus" class="text-xs font-semibold text-emerald-600"></span>
+        </div>
+        <textarea id="captionOutput" rows="5" class="w-full p-3.5 rounded-xl border border-[#DFD2C0] bg-white text-sm leading-relaxed"></textarea>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="copyCaption()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold hover:bg-slate-50">Salin Teks</button>
+          <button id="btnSendTelegram" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Kirim Broadcast ke Telegram</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel Kanan: Target Promosi -->
+    <div class="ks-card p-5 space-y-4">
+      <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Target Promosi</p>
+      <img id="targetImg" src="" class="w-full h-44 rounded-xl object-cover bg-slate-100" />
+      <div>
+        <span id="targetCat" class="text-[11px] font-bold uppercase text-[#6B4423]"></span>
+        <h3 id="targetNama" class="font-extrabold text-lg mt-0.5"></h3>
+        <p id="targetHarga" class="font-extrabold text-emerald-600 text-base mt-1"></p>
+        <p id="targetDesk" class="text-xs text-slate-500 mt-2 leading-relaxed"></p>
+      </div>
+      <div class="p-3.5 rounded-xl bg-[#FAF6F0] border border-[#EAE0D2] text-xs space-y-1">
+        <div><strong>Platform:</strong> <span id="sumPlatform">Telegram</span></div>
+        <div><strong>Gaya Bahasa:</strong> <span id="sumTone">Santai / Gen-Z</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let selectedPlatform = 'Telegram';
+  let selectedTone = 'Santai / Gen-Z';
+  const menuSelect = document.getElementById('menuSelect');
+
+  function syncTargetCard() {
+    const opt = menuSelect.options[menuSelect.selectedIndex];
+    if (!opt) return;
+    document.getElementById('targetImg').src = opt.dataset.gambar || 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80';
+    document.getElementById('targetCat').textContent = opt.dataset.kategori;
+    document.getElementById('targetNama').textContent = opt.dataset.nama;
+    document.getElementById('targetHarga').textContent = 'Rp ' + Number(opt.dataset.harga || 0).toLocaleString('id-ID');
+    document.getElementById('targetDesk').textContent = opt.dataset.deskripsi || 'Menu favorit pelanggan Kopi Senja Yogyakarta.';
+    document.getElementById('sumPlatform').textContent = selectedPlatform;
+    document.getElementById('sumTone').textContent = selectedTone;
+  }
+
+  document.querySelectorAll('.plat-btn').forEach((btn) => btn.addEventListener('click', () => {
+    selectedPlatform = btn.dataset.value;
+    document.querySelectorAll('.plat-btn').forEach((b) => b.className = 'plat-btn px-4 py-3 rounded-xl border text-left text-sm font-semibold transition border-slate-200 hover:bg-slate-50 text-slate-700');
+    btn.className = 'plat-btn px-4 py-3 rounded-xl border text-left text-sm font-semibold transition border-blue-500 bg-blue-50/70 text-blue-700';
+    syncTargetCard();
+  }));
+
+  document.querySelectorAll('.tone-btn').forEach((btn) => btn.addEventListener('click', () => {
+    selectedTone = btn.dataset.value;
+    document.querySelectorAll('.tone-btn').forEach((b) => b.className = 'tone-btn px-4 py-2 rounded-xl border text-xs font-bold transition bg-white border-slate-200 text-slate-700 hover:bg-slate-50');
+    btn.className = 'tone-btn px-4 py-2 rounded-xl border text-xs font-bold transition bg-[#6B4423] text-white border-[#6B4423]';
+    syncTargetCard();
+  }));
+
+  menuSelect.addEventListener('change', syncTargetCard);
+  syncTargetCard();
+
+  document.getElementById('btnGenerate').addEventListener('click', async () => {
+    const opt = menuSelect.options[menuSelect.selectedIndex];
+    if (!opt) return alert('Tambahkan menu terlebih dahulu di Katalog Menu.');
+    const btn = document.getElementById('btnGenerate');
+    btn.disabled = true;
+    btn.innerHTML = '<span>Meracik teks promosi dengan Gemini AI...</span>';
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          menuName: opt.dataset.nama,
+          platform: selectedPlatform,
+          tone: selectedTone,
+          kategori: opt.dataset.kategori,
+          harga: opt.dataset.harga,
+          deskripsi: opt.dataset.deskripsi,
+          komposisi: opt.dataset.komposisi,
+          panjangCaption: document.getElementById('lengthSelect').value,
+          tujuanPromosi: document.getElementById('goalSelect').value,
+        }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || 'Gagal membuat caption');
+      document.getElementById('resultBox').classList.remove('hidden');
+      document.getElementById('captionOutput').value = data.data.reply;
+      document.getElementById('broadcastStatus').textContent = '';
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.innerHTML = '<span>Generate Caption AI Sekarang</span>';
+    }
+  });
+
+  document.getElementById('btnSendTelegram').addEventListener('click', async () => {
+    const opt = menuSelect.options[menuSelect.selectedIndex];
+    const caption = document.getElementById('captionOutput').value;
+    const res = await fetch('/api/chat/telegram/send', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        menuName: opt.dataset.nama,
+        tone: selectedTone,
+        caption,
+        photoUrl: opt.dataset.gambar,
+        harga: opt.dataset.harga,
+        includePhoto: true,
+      }),
+    });
+    const data = await res.json();
+    document.getElementById('broadcastStatus').textContent = data.message || 'Broadcast diproses.';
+  });
+
+  function copyCaption() {
+    navigator.clipboard.writeText(document.getElementById('captionOutput').value);
+    alert('Caption berhasil disalin!');
+  }
+</script>
+<%- include('partials/footer') %>
