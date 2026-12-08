@@ -13,12 +13,34 @@
     </a>
   </div>
 
-  <!-- Filter Bar -->
-  <div class="ks-card p-4 flex flex-wrap items-center gap-3">
-    <div class="relative flex-1 min-w-[200px]">
-      <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
-      <input id="searchInput" type="text" placeholder="Cari nama minuman atau makanan..." class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F172A]" />
+  <% if (typeof sanitizedNote !== 'undefined' && sanitizedNote) { %>
+    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
+        <span><strong>Sanitasi Input Berhasil:</strong> <%= sanitizedNote %></span>
+      </div>
+      <a href="/produk" class="font-bold underline">Tutup</a>
     </div>
+  <% } %>
+
+  <!-- Filter Bar (Submit ke Database PostgreSQL Parameterized Query) -->
+  <form action="/produk" method="GET" class="ks-card p-4 flex flex-wrap items-center gap-3">
+    <div class="relative flex-1 min-w-[220px]">
+      <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+      <input id="searchInput" type="text" name="q" value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+             placeholder="Cari nama minuman atau makanan di database..."
+             class="w-full pl-10 pr-4 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0F172A]" />
+    </div>
+
+    <button type="submit" class="px-4 py-2 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-bold transition">
+      Cari di DB
+    </button>
+
+    <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+      <a href="/produk" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+        Reset
+      </a>
+    <% } %>
 
     <select id="categoryFilter" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
       <option value="">Kategori: Semua</option>
@@ -33,17 +55,22 @@
       <option value="Stok Menipis">Status: Stok Menipis</option>
       <option value="Habis">Status: Habis</option>
     </select>
+  </form>
 
-    <select id="sortFilter" class="px-3.5 py-2 rounded-xl border border-slate-200 text-sm bg-white">
-      <option value="az">Urutkan: Nama A-Z</option>
-      <option value="za">Urutkan: Nama Z-A</option>
-      <option value="cheap">Harga Termurah</option>
-      <option value="expensive">Harga Termahal</option>
-    </select>
-  </div>
+  <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+    <div class="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
+      Hasil pencarian database (Parameterized Query) untuk kata kunci: <code class="font-bold bg-white px-2 py-0.5 rounded"><%= searchQuery %></code> &mdash; Ditemukan <strong><%= products.length %></strong> menu.
+    </div>
+  <% } %>
 
   <!-- Grid Kartu Produk -->
   <div id="productGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+    <% if (products.length === 0) { %>
+      <div class="ks-card p-8 col-span-full text-center text-sm text-slate-500">
+        Tidak ada menu yang cocok dengan kata kunci pencarian tersebut.
+      </div>
+    <% } %>
+
     <% products.forEach(item => {
       const badgeColor = item.statusStok === 'Habis'
         ? 'bg-rose-100 text-rose-700'
@@ -54,8 +81,7 @@
       <div class="product-card ks-card overflow-hidden flex flex-col"
            data-name="<%= (item.nama || '').toLowerCase() %>"
            data-category="<%= item.kategori || '' %>"
-           data-status="<%= item.statusStok %>"
-           data-price="<%= Number(item.harga) || 0 %>">
+           data-status="<%= item.statusStok %>">
         <div class="relative h-52 bg-slate-100">
           <img src="<%= item.gambar || 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80' %>" alt="<%= item.nama %>" class="w-full h-full object-cover" />
           <span class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-[#0F172A]/85 text-white text-[11px] font-bold uppercase tracking-wide">
@@ -70,7 +96,8 @@
           <div>
             <h3 class="font-bold text-lg text-slate-900"><%= item.nama %></h3>
             <% if (item.deskripsi) { %>
-              <p class="text-xs text-slate-500 mt-1 line-clamp-2"><%= item.deskripsi %></p>
+              <!-- Auto-Escape EJS (<%= %>) mencegah eksekusi HTML/XSS mentah -->
+              <p class="text-xs text-slate-500 mt-1"><%= item.deskripsi %></p>
             <% } %>
             <div class="flex items-center justify-between mt-3">
               <span class="text-lg font-extrabold text-emerald-600">Rp <%= Number(item.harga).toLocaleString('id-ID') %></span>
@@ -98,45 +125,31 @@
     <% }) %>
   </div>
 
-  <!-- Info Paginasi -->
   <div class="flex items-center justify-between text-xs text-slate-500 pt-2">
     <span id="countInfo">Menampilkan <%= products.length %> menu</span>
   </div>
 </div>
 
 <script>
-  const searchIn = document.getElementById('searchInput');
   const catIn = document.getElementById('categoryFilter');
   const statusIn = document.getElementById('statusFilter');
-  const sortIn = document.getElementById('sortFilter');
-  const grid = document.getElementById('productGrid');
   const countInfo = document.getElementById('countInfo');
 
-  function filterAndSort() {
-    const q = searchIn.value.toLowerCase();
+  function filterClientDropdown() {
     const cat = catIn.value;
     const st = statusIn.value;
     const cards = Array.from(document.querySelectorAll('.product-card'));
-
     let visible = 0;
+
     cards.forEach((c) => {
-      const ok = c.dataset.name.includes(q)
-        && (!cat || c.dataset.category === cat)
-        && (!st || c.dataset.status === st);
+      const ok = (!cat || c.dataset.category === cat) && (!st || c.dataset.status === st);
       c.style.display = ok ? '' : 'none';
       if (ok) visible++;
     });
 
-    cards.sort((a, b) => {
-      if (sortIn.value === 'az') return a.dataset.name.localeCompare(b.dataset.name);
-      if (sortIn.value === 'za') return b.dataset.name.localeCompare(a.dataset.name);
-      if (sortIn.value === 'cheap') return Number(a.dataset.price) - Number(b.dataset.price);
-      return Number(b.dataset.price) - Number(a.dataset.price);
-    }).forEach((c) => grid.appendChild(c));
-
-    countInfo.textContent = `Menampilkan ${visible} dari ${cards.length} menu`;
+    if (countInfo) countInfo.textContent = `Menampilkan ${visible} dari ${cards.length} menu`;
   }
 
-  [searchIn, catIn, statusIn, sortIn].forEach((el) => el.addEventListener('input', filterAndSort));
+  [catIn, statusIn].forEach((el) => el.addEventListener('change', filterClientDropdown));
 </script>
 <%- include('partials/footer') %>

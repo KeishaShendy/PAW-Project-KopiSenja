@@ -8,6 +8,20 @@
     <p class="text-sm text-slate-500 mt-0.5">Tambahkan atau perbarui menu kopi, non-kopi, pastry, dan makanan Kopi Senja.</p>
   </div>
 
+  <% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+    <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 space-y-1.5">
+      <div class="flex items-center gap-2 font-bold text-sm text-rose-700">
+        <i data-lucide="shield-alert" class="w-4 h-4"></i>
+        <span>Validasi Server-Side Menolak Input Tidak Valid:</span>
+      </div>
+      <ul class="list-disc list-inside text-xs space-y-1 text-rose-800">
+        <% errors.forEach(err => { %>
+          <li><%= err %></li>
+        <% }) %>
+      </ul>
+    </div>
+  <% } %>
+
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
     <form action="<%= isEdit ? '/produk/edit/' + produk.id : '/produk/tambah' %>" method="POST" class="ks-card p-6 lg:col-span-2 space-y-5">
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

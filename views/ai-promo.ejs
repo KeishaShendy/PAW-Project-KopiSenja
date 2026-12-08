@@ -5,12 +5,12 @@
 <div class="space-y-6">
   <div>
     <h1 class="text-2xl font-extrabold">AI Promo Generator</h1>
-    <p class="text-sm text-slate-500 mt-0.5">Buat caption promosi minuman & makanan dalam hitungan detik sesuai karakter Kopi Senja.</p>
+    <p class="text-sm text-slate-500 mt-0.5">Buat caption promosi minuman & makanan Kopi Senja khusus untuk broadcast Telegram.</p>
   </div>
 
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-    <!-- Form Pengaturan AI -->
     <div class="ks-card p-6 lg:col-span-2 space-y-6">
+      <!-- 1. Pilih Produk -->
       <div>
         <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">1. Pilih Produk dari Katalog</label>
         <select id="menuSelect" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-semibold bg-white">
@@ -29,18 +29,31 @@
         </select>
       </div>
 
+      <!-- 2. Platform Distribusi (Khusus Telegram) -->
       <div>
         <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">2. Platform Distribusi</label>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="platformGroup">
-          <% ['Telegram', 'Instagram', 'WhatsApp', 'Facebook'].forEach((plat, idx) => { %>
-            <button type="button" data-value="<%= plat %>"
-                    class="plat-btn px-4 py-3 rounded-xl border text-left text-sm font-semibold transition <%= idx === 0 ? 'border-blue-500 bg-blue-50/70 text-blue-700' : 'border-slate-200 hover:bg-slate-50 text-slate-700' %>">
-              <%= plat === 'Telegram' ? 'Telegram Broadcast (Otomatis)' : plat === 'Instagram' ? 'Instagram Feed / Story' : plat === 'WhatsApp' ? 'WhatsApp Blast' : 'Facebook Page' %>
-            </button>
-          <% }) %>
+        <div class="p-4 rounded-xl border-2 border-blue-500 bg-blue-50/70 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="send" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <p class="text-sm font-bold text-blue-900">Telegram Broadcast (Otomatis)</p>
+                <p class="text-xs text-blue-700">Format caption dioptimalkan khusus untuk Channel / Grup Telegram Kopi Senja.</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-blue-600 text-white text-[11px] font-bold shrink-0">Aktif</span>
+          </div>
+
+          <label class="flex items-center gap-2.5 pt-2 border-t border-blue-200/80 text-xs font-semibold text-blue-950 cursor-pointer select-none">
+            <input id="autoSendTelegram" type="checkbox" checked class="w-4 h-4 rounded accent-blue-600 cursor-pointer" />
+            <span>Langsung kirim otomatis ke Telegram begitu caption AI selesai dibuat</span>
+          </label>
         </div>
       </div>
 
+      <!-- 3. Gaya Bahasa -->
       <div>
         <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">3. Gaya Bahasa (Tone of Voice)</label>
         <div class="flex flex-wrap gap-2.5" id="toneGroup">
@@ -73,21 +86,39 @@
         </div>
       </div>
 
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Catatan / Prompt Tambahan Pengguna (Opsional)</label>
+        <input id="customPromptInput" type="text" placeholder="Cth: Tambahkan info gratis WiFi kencang sampai jam 11 malam..."
+               class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm" />
+      </div>
+
       <button id="btnGenerate" type="button" class="w-full py-3.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-sm font-bold flex items-center justify-center gap-2 transition">
         <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
-        <span>Generate Caption AI Sekarang</span>
+        <span>Generate & Kirim ke Telegram Sekarang</span>
       </button>
 
-      <!-- Area Hasil Output -->
+      <!-- Area Hasil Output + Echo Input Aman (Anti-XSS) -->
       <div id="resultBox" class="hidden p-5 rounded-2xl bg-[#FAF6F0] border border-[#E5D9C8] space-y-4">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase text-[#6B4423]">Hasil Caption AI (Siap Edit & Kirim)</span>
-          <span id="broadcastStatus" class="text-xs font-semibold text-emerald-600"></span>
+        <div id="echoUserBox" class="hidden p-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-600">
+          <span class="font-bold text-slate-800">Input Prompt Pengguna: </span>
+          <span id="echoUserText" class="font-mono break-all"></span>
         </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold uppercase text-[#6B4423]">Hasil Caption AI (Telegram)</span>
+          <span id="broadcastStatus" class="text-xs font-bold"></span>
+        </div>
+
         <textarea id="captionOutput" rows="5" class="w-full p-3.5 rounded-xl border border-[#DFD2C0] bg-white text-sm leading-relaxed"></textarea>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="copyCaption()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold hover:bg-slate-50">Salin Teks</button>
-          <button id="btnSendTelegram" type="button" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Kirim Broadcast ke Telegram</button>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="copyCaption()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold hover:bg-slate-50">Salin Teks</button>
+            <button id="btnSendTelegram" type="button" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold inline-flex items-center gap-1.5">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i><span>Kirim Ulang ke Telegram</span>
+            </button>
+          </div>
+          <a href="/telegram" class="text-xs font-semibold text-blue-700 hover:underline">Cek Pengaturan Bot &rarr;</a>
         </div>
       </div>
     </div>
@@ -103,7 +134,7 @@
         <p id="targetDesk" class="text-xs text-slate-500 mt-2 leading-relaxed"></p>
       </div>
       <div class="p-3.5 rounded-xl bg-[#FAF6F0] border border-[#EAE0D2] text-xs space-y-1">
-        <div><strong>Platform:</strong> <span id="sumPlatform">Telegram</span></div>
+        <div><strong>Platform:</strong> <span>Telegram Broadcast</span></div>
         <div><strong>Gaya Bahasa:</strong> <span id="sumTone">Santai / Gen-Z</span></div>
       </div>
     </div>
@@ -111,9 +142,18 @@
 </div>
 
 <script>
-  let selectedPlatform = 'Telegram';
+  const selectedPlatform = 'Telegram';
   let selectedTone = 'Santai / Gen-Z';
   const menuSelect = document.getElementById('menuSelect');
+  const autoSendCheckbox = document.getElementById('autoSendTelegram');
+  const btnGenerate = document.getElementById('btnGenerate');
+
+  function syncButtonLabel() {
+    btnGenerate.innerHTML = autoSendCheckbox.checked
+      ? '<span>Generate &amp; Kirim ke Telegram Sekarang</span>'
+      : '<span>Generate Caption Telegram Sekarang</span>';
+  }
+  autoSendCheckbox.addEventListener('change', syncButtonLabel);
 
   function syncTargetCard() {
     const opt = menuSelect.options[menuSelect.selectedIndex];
@@ -123,16 +163,8 @@
     document.getElementById('targetNama').textContent = opt.dataset.nama;
     document.getElementById('targetHarga').textContent = 'Rp ' + Number(opt.dataset.harga || 0).toLocaleString('id-ID');
     document.getElementById('targetDesk').textContent = opt.dataset.deskripsi || 'Menu favorit pelanggan Kopi Senja Yogyakarta.';
-    document.getElementById('sumPlatform').textContent = selectedPlatform;
     document.getElementById('sumTone').textContent = selectedTone;
   }
-
-  document.querySelectorAll('.plat-btn').forEach((btn) => btn.addEventListener('click', () => {
-    selectedPlatform = btn.dataset.value;
-    document.querySelectorAll('.plat-btn').forEach((b) => b.className = 'plat-btn px-4 py-3 rounded-xl border text-left text-sm font-semibold transition border-slate-200 hover:bg-slate-50 text-slate-700');
-    btn.className = 'plat-btn px-4 py-3 rounded-xl border text-left text-sm font-semibold transition border-blue-500 bg-blue-50/70 text-blue-700';
-    syncTargetCard();
-  }));
 
   document.querySelectorAll('.tone-btn').forEach((btn) => btn.addEventListener('click', () => {
     selectedTone = btn.dataset.value;
@@ -144,44 +176,11 @@
   menuSelect.addEventListener('change', syncTargetCard);
   syncTargetCard();
 
-  document.getElementById('btnGenerate').addEventListener('click', async () => {
-    const opt = menuSelect.options[menuSelect.selectedIndex];
-    if (!opt) return alert('Tambahkan menu terlebih dahulu di Katalog Menu.');
-    const btn = document.getElementById('btnGenerate');
-    btn.disabled = true;
-    btn.innerHTML = '<span>Meracik teks promosi dengan Gemini AI...</span>';
-    try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          menuName: opt.dataset.nama,
-          platform: selectedPlatform,
-          tone: selectedTone,
-          kategori: opt.dataset.kategori,
-          harga: opt.dataset.harga,
-          deskripsi: opt.dataset.deskripsi,
-          komposisi: opt.dataset.komposisi,
-          panjangCaption: document.getElementById('lengthSelect').value,
-          tujuanPromosi: document.getElementById('goalSelect').value,
-        }),
-      });
-      const data = await res.json();
-      if (!data.success) throw new Error(data.error || 'Gagal membuat caption');
-      document.getElementById('resultBox').classList.remove('hidden');
-      document.getElementById('captionOutput').value = data.data.reply;
-      document.getElementById('broadcastStatus').textContent = '';
-    } catch (err) {
-      alert(err.message);
-    } finally {
-      btn.disabled = false;
-      btn.innerHTML = '<span>Generate Caption AI Sekarang</span>';
-    }
-  });
+  async function dispatchToTelegram(opt, caption) {
+    const statusEl = document.getElementById('broadcastStatus');
+    statusEl.className = 'text-xs font-bold text-blue-600';
+    statusEl.textContent = 'Mengirim ke Telegram...';
 
-  document.getElementById('btnSendTelegram').addEventListener('click', async () => {
-    const opt = menuSelect.options[menuSelect.selectedIndex];
-    const caption = document.getElementById('captionOutput').value;
     const res = await fetch('/api/chat/telegram/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -195,7 +194,76 @@
       }),
     });
     const data = await res.json();
-    document.getElementById('broadcastStatus').textContent = data.message || 'Broadcast diproses.';
+    if (data.success) {
+      statusEl.className = 'text-xs font-bold text-emerald-600';
+      statusEl.textContent = data.message || 'Terkirim langsung ke Telegram!';
+    } else {
+      statusEl.className = 'text-xs font-bold text-rose-600';
+      statusEl.textContent = data.error || data.message || 'Gagal kirim ke Telegram.';
+    }
+  }
+
+  btnGenerate.addEventListener('click', async () => {
+    const opt = menuSelect.options[menuSelect.selectedIndex];
+    if (!opt) return alert('Tambahkan menu terlebih dahulu di Katalog Menu.');
+    const customNote = document.getElementById('customPromptInput').value;
+
+    // Tampilkan ulang input pengguna secara aman menggunakan textContent (Anti-XSS)
+    const echoBox = document.getElementById('echoUserBox');
+    const echoText = document.getElementById('echoUserText');
+    if (customNote.trim()) {
+      echoBox.classList.remove('hidden');
+      echoText.textContent = customNote;
+    } else {
+      echoBox.classList.add('hidden');
+    }
+
+    btnGenerate.disabled = true;
+    btnGenerate.innerHTML = '<span>Meracik teks promosi dengan Gemini AI...</span>';
+    try {
+      const res = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          menuName: opt.dataset.nama,
+          platform: selectedPlatform,
+          tone: selectedTone,
+          kategori: opt.dataset.kategori,
+          harga: opt.dataset.harga,
+          deskripsi: [opt.dataset.deskripsi, customNote].filter(Boolean).join(' | '),
+          komposisi: opt.dataset.komposisi,
+          panjangCaption: document.getElementById('lengthSelect').value,
+          tujuanPromosi: document.getElementById('goalSelect').value,
+        }),
+      });
+      const data = await res.json();
+      if (!data.success) throw new Error(data.error || 'Gagal membuat caption');
+
+      const generatedCaption = data.data.reply;
+      document.getElementById('resultBox').classList.remove('hidden');
+      document.getElementById('captionOutput').value = generatedCaption;
+
+      if (autoSendCheckbox.checked) {
+        await dispatchToTelegram(opt, generatedCaption);
+      } else {
+        const statusEl = document.getElementById('broadcastStatus');
+        statusEl.className = 'text-xs font-semibold text-slate-500';
+        statusEl.textContent = 'Draft siap. Klik "Kirim Ulang ke Telegram" untuk broadcast.';
+      }
+    } catch (err) {
+      document.getElementById('resultBox').classList.remove('hidden');
+      document.getElementById('captionOutput').value = '[Respons Server]: ' + err.message;
+      document.getElementById('broadcastStatus').textContent = '';
+    } finally {
+      btnGenerate.disabled = false;
+      syncButtonLabel();
+    }
+  });
+
+  document.getElementById('btnSendTelegram').addEventListener('click', async () => {
+    const opt = menuSelect.options[menuSelect.selectedIndex];
+    const caption = document.getElementById('captionOutput').value;
+    await dispatchToTelegram(opt, caption);
   });
 
   function copyCaption() {

@@ -1,77 +1,105 @@
 const getTelegramConfig = () => {
-  const token = process.env.TELEGRAM_BOT_TOKEN || '';
-  const chatId = process.env.TELEGRAM_CHAT_ID || '-1001928374650';
-  const channelName = process.env.TELEGRAM_CHANNEL_NAME || '@KopiSenjaJogja_Promo';
-  const maskedToken = token
-    ? `${token.slice(0, 12)}••••••••••••••••••••${token.slice(-4)}`
-    : '7829410293:AAH••••••••••••••••••••8xK (Simulasi)';
-
-  return { isConfigured: Boolean(token && process.env.TELEGRAM_CHAT_ID), token, chatId, channelName, maskedToken };
+  const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+  const chatId = (process.env.TELEGRAM_CHAT_ID || '').trim();
+  return {
+    isConfigured: Boolean(token && chatId),
+    maskedToken: token ? `${token.slice(0, 8)}...${token.slice(-4)}` : 'Belum disetel',
+    chatId: chatId || 'Belum disetel',
+  };
 };
 
 const testConnection = async () => {
-  const config = getTelegramConfig();
-  if (!config.isConfigured) {
-    return {
-      success: true,
-      mode: 'simulasi',
-      botUsername: '@KopiSenjaPromoBot',
-      channelName: config.channelName,
-      message: `Mode Simulasi aktif. Bot @KopiSenjaPromoBot siap diuji untuk ${config.channelName}.`,
-    };
+  const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+  if (!token) {
+    return { success: false, message: 'TELEGRAM_BOT_TOKEN belum diisi di file .env.' };
   }
-
   try {
-    const response = await fetch(`https://api.telegram.org/bot${config.token}/getMe`);
-    const data = await response.json();
-    if (!data.ok) throw new Error(data.description || 'Token Bot tidak valid.');
+    const res = await fetch(`https://api.telegram.org/bot${token}/getMe`);
+    const data = await res.json();
+    if (!data.ok) {
+      return { success: false, message: `Token Bot ditolak Telegram: ${data.description}` };
+    }
     return {
       success: true,
-      mode: 'live',
-      botUsername: `@${data.result.username}`,
-      channelName: config.channelName,
-      message: `Bot @${data.result.username} terhubung dan siap mengirim ke ${config.channelName}.`,
+      message: `Terhubung ke Bot @${data.result.username} (${data.result.first_name})`,
     };
-  } catch (error) {
-    return { success: false, mode: 'live', message: `Gagal terhubung ke Telegram: ${error.message}` };
+  } catch (err) {
+    return { success: false, message: `Gagal menghubungi server Telegram: ${err.message}` };
   }
 };
 
-const sendBroadcast = async ({ caption, photoUrl = '', includePhoto = false, menuName = '', harga = '' }) => {
-  const config = getTelegramConfig();
-  let finalText = caption;
-  if (harga && !finalText.includes(String(harga))) {
-    finalText += `\n\nMenu: ${menuName} — Rp ${Number(harga).toLocaleString('id-ID')}`;
+const sendBroadcast = async ({ caption, photoUrl, includePhoto, menuName, harga }) => {
+  const token = (process.env.TELEGRAM_BOT_TOKEN || '').trim();
+  const chatId = (process.env.TELEGRAM_CHAT_ID || '').trim();
+
+  if (!token || !chatId) {
+    return {
+      success: false,
+      status: 'Gagal',
+      error: 'TELEGRAM_BOT_TOKEN atau TELEGRAM_CHAT_ID belum disetel di file .env.',
+    };
   }
 
-  if (!config.isConfigured) {
+  const priceLine = harga ? `\n\nHarga: Rp ${Number(harga).toLocaleString('id-ID')} | Kopi Senja` : '';
+  const fullText = `${caption}${priceLine}`;
+
+  try {
+    // 1. Coba kirim dengan foto jika tersedia
+    if (includePhoto && photoUrl && /^https?:\/\//i.test(photoUrl)) {
+      const photoRes = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: chatId,
+          photo: photoUrl,
+          caption: fullText.slice(0, 1020), // Batas maksimal caption foto Telegram adalah 1024 karakter
+        }),
+      });
+      const photoData = await photoRes.json();
+      if (photoData.ok) {
+        return {
+          success: true,
+          status: 'Terkirim',
+          message: `Terkirim langsung ke Telegram (${menuName})!`,
+        };
+      }
+    }
+
+    // 2. Kirim sebagai pesan teks (juga berfungsi sebagai fallback otomatis jika URL foto gagal)
+    const msgRes = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: fullText,
+      }),
+    });
+    const msgData = await msgRes.json();
+
+    if (!msgData.ok) {
+      return {
+        success: false,
+        status: 'Gagal',
+        error: `Telegram menolak pesan: ${msgData.description}`,
+      };
+    }
+
     return {
       success: true,
       status: 'Terkirim',
-      mode: 'simulasi',
-      channelName: config.channelName,
-      message: `Broadcast berhasil disimulasikan ke ${config.channelName}.`,
+      message: `Terkirim langsung ke Telegram (${menuName})!`,
     };
-  }
-
-  try {
-    const usePhoto = includePhoto && photoUrl && photoUrl.startsWith('http');
-    const endpoint = usePhoto ? 'sendPhoto' : 'sendMessage';
-    const payload = usePhoto
-      ? { chat_id: config.chatId, photo: photoUrl, caption: finalText }
-      : { chat_id: config.chatId, text: finalText };
-
-    const response = await fetch(`https://api.telegram.org/bot${config.token}/${endpoint}`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    });
-    const data = await response.json();
-    if (!data.ok) throw new Error(data.description || 'Pengiriman Telegram ditolak.');
-    return { success: true, status: 'Terkirim', mode: 'live', channelName: config.channelName, message: `Terkirim ke ${config.channelName}.` };
-  } catch (error) {
-    return { success: false, status: 'Gagal', mode: 'live', channelName: config.channelName, message: error.message };
+  } catch (err) {
+    return {
+      success: false,
+      status: 'Gagal',
+      error: `Koneksi ke Telegram gagal: ${err.message}`,
+    };
   }
 };
 
-module.exports = { getTelegramConfig, testConnection, sendBroadcast };
+module.exports = {
+  getTelegramConfig,
+  testConnection,
+  sendBroadcast,
+};

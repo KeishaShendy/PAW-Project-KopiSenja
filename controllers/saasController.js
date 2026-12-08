@@ -11,9 +11,23 @@ const getStockStatus = (stok) => {
   return 'Tersedia';
 };
 
-const safeGetProducts = async () => {
+// Query aman menggunakan Parameterized Query ($1) untuk mencegah SQL Injection
+const safeGetProducts = async (searchQuery = '') => {
   try {
-    const result = await pool.query('SELECT * FROM products ORDER BY id DESC');
+    const cleanQuery = String(searchQuery || '').trim();
+    let result;
+
+    if (cleanQuery) {
+      result = await pool.query(
+        `SELECT * FROM products
+         WHERE nama ILIKE $1 OR kategori ILIKE $1 OR COALESCE(deskripsi, '') ILIKE $1
+         ORDER BY id DESC`,
+        [`%${cleanQuery}%`]
+      );
+    } else {
+      result = await pool.query('SELECT * FROM products ORDER BY id DESC');
+    }
+
     return (result.rows || []).map((p) => ({
       ...p,
       statusStok: getStockStatus(p.stok),
@@ -82,9 +96,12 @@ const renderDashboard = async (req, res) => {
   });
 };
 
-// 3. Katalog Menu (Minuman + Makanan)
+// 3. Katalog Menu (Mendukung pencarian database aman + notifikasi sanitasi)
 const renderKatalog = async (req, res) => {
-  const products = await safeGetProducts();
+  const searchQuery = req.query.q ? String(req.query.q) : '';
+  const sanitizedNote = req.query.sanitized ? String(req.query.sanitized) : '';
+  const products = await safeGetProducts(searchQuery);
+
   res.render('produk', {
     pageTitle: 'Katalog Menu',
     activePage: 'katalog',
@@ -93,6 +110,8 @@ const renderKatalog = async (req, res) => {
     totalMenu: products.length,
     products,
     categories: CATEGORIES,
+    searchQuery,
+    sanitizedNote,
   });
 };
 
@@ -106,6 +125,7 @@ const renderTambahMenu = (req, res) => {
     isEdit: false,
     produk: {},
     categories: CATEGORIES,
+    errors: [],
   });
 };
 
@@ -117,7 +137,6 @@ const handleTambahMenu = async (req, res) => {
       [nama, kategori, Number(harga) || 0, Number(stok) || 0, gambar || '', deskripsi || '', komposisi || '']
     );
   } catch (err) {
-    // Fallback otomatis jika kolom deskripsi/komposisi belum ditambahkan di DB
     if (err.code === '42703') {
       await pool.query(
         'INSERT INTO products (nama, kategori, harga, stok, gambar) VALUES ($1, $2, $3, $4, $5)',
@@ -127,7 +146,11 @@ const handleTambahMenu = async (req, res) => {
       console.error('Gagal tambah menu:', err.message);
     }
   }
-  res.redirect('/produk');
+
+  const note = req.sanitizationNotes && req.sanitizationNotes.length > 0
+    ? `?sanitized=${encodeURIComponent(req.sanitizationNotes.join(' | '))}`
+    : '';
+  res.redirect('/produk' + note);
 };
 
 const renderEditMenu = async (req, res) => {
@@ -144,6 +167,7 @@ const renderEditMenu = async (req, res) => {
     isEdit: true,
     produk,
     categories: CATEGORIES,
+    errors: [],
   });
 };
 
@@ -165,7 +189,11 @@ const handleEditMenu = async (req, res) => {
       console.error('Gagal edit menu:', err.message);
     }
   }
-  res.redirect('/produk');
+
+  const note = req.sanitizationNotes && req.sanitizationNotes.length > 0
+    ? `?sanitized=${encodeURIComponent(req.sanitizationNotes.join(' | '))}`
+    : '';
+  res.redirect('/produk' + note);
 };
 
 const handleHapusMenu = async (req, res) => {
@@ -177,7 +205,7 @@ const handleHapusMenu = async (req, res) => {
   res.redirect('/produk');
 };
 
-// 5. AI Promo Generator (Halaman Penuh)
+// 5. AI Promo Generator
 const renderAiPromo = async (req, res) => {
   const products = await safeGetProducts();
   const selectedId = req.query.menuId || (products[0] ? products[0].id : '');
@@ -218,7 +246,7 @@ const renderTelegram = (req, res) => {
   });
 };
 
-// 8. Analitik & Laporan + Ekspor CSV
+// 8. Analitik & Laporan
 const renderLaporan = async (req, res) => {
   const products = await safeGetProducts();
   const histories = safeGetHistories();
@@ -266,7 +294,7 @@ const handleEksporLaporan = (req, res) => {
   res.send(rows.map((r) => r.join(',')).join('\n'));
 };
 
-// 9. Halaman Pelengkap Sidebar (Kampanye, Profil Outlet, Pengaturan AI, Manajemen Pengguna)
+// 9. Modul Tambahan
 const renderModulTambahan = (mode, pageTitle, breadcrumbParent, breadcrumbCurrent) => (req, res) => {
   res.render('modul-tambahan', {
     pageTitle,
