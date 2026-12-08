@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const saas = require('../controllers/saasController');
+const validateProductInput = require('../middlewares/validateProductInput');
 
 // Autentikasi Demo
 router.get('/login', saas.renderLogin);
@@ -9,12 +10,12 @@ router.post('/login', saas.handleLogin);
 // Overview
 router.get('/', saas.renderDashboard);
 
-// Manajemen Menu (Minuman & Makanan)
+// Manajemen Menu (Dilindungi Server-Side Validation & Sanitization)
 router.get('/produk', saas.renderKatalog);
 router.get('/produk/tambah', saas.renderTambahMenu);
-router.post('/produk/tambah', saas.handleTambahMenu);
+router.post('/produk/tambah', validateProductInput, saas.handleTambahMenu);
 router.get('/produk/edit/:id', saas.renderEditMenu);
-router.post('/produk/edit/:id', saas.handleEditMenu);
+router.post('/produk/edit/:id', validateProductInput, saas.handleEditMenu);
 router.post('/produk/hapus/:id', saas.handleHapusMenu);
 router.get('/produk/hapus/:id', saas.handleHapusMenu);
 

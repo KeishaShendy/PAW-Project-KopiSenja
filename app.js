@@ -16,6 +16,22 @@ const chatRoutes = require('./routes/chat.routes');
 app.set('view engine', 'ejs');
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Middleware Keamanan HTTP Headers & Content Security Policy (Week 12)
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; " +
+    "script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net; " +
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+    "font-src 'self' https://fonts.gstatic.com; " +
+    "img-src 'self' data: blob: https://images.unsplash.com https://*.unsplash.com; " +
+    "connect-src 'self';"
+  );
+  next();
+});
+
 // Middleware Wajib Express
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -28,7 +44,6 @@ app.use(validateDate);
 app.use('/', indexRoutes);
 app.use('/api/chat', chatRoutes);
 
-// Jalankan Server (hanya saat dijalankan langsung dengan node app.js, bukan saat testing)
 if (require.main === module) {
   app.listen(port, () => {
     console.log(`Server Kopi Senja berjalan di http://localhost:${port}`);
