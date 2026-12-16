@@ -1,0 +1,489 @@
+<!-- === FLOATING CHATBOT ASISTEN KOPI SENJA (POJOK KANAN BAWAH + VOICE ID) === -->
+<div id="ksChatbotWrapper" class="fixed bottom-5 right-5 z-50 flex flex-col items-end gap-3">
+  <!-- Jendela Chat Mengambang -->
+  <div id="ksChatWindow"
+       class="hidden w-[calc(100vw-2.5rem)] sm:w-[390px] max-h-[82vh] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+
+    <!-- Header Chatbot -->
+    <div class="bg-[#0F172A] text-white px-4 py-3.5 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-[#6B4423] flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <p class="text-sm font-extrabold leading-tight truncate">Kopi Senja Assistant</p>
+          <p class="text-[11px] text-emerald-300 font-medium truncate">Online &bull; Siap bantu info menu &amp; stok</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1 shrink-0">
+        <button id="ksToggleMetricsBtn" type="button" title="Statistik Latency &amp; Token"
+                class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-amber-300 transition">
+          Log (<span id="ksLogCountBadge">0</span>)
+        </button>
+        <button id="ksClearChatBtn" type="button" title="Mulai Percakapan Baru"
+                class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3m-7 0h8"/>
+          </svg>
+        </button>
+        <button id="ksCloseChatBtn" type="button" title="Tutup Chatbot"
+                class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-300 hover:text-white transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Panel Statistik Performa (Tersembunyi secara default, buka lewat tombol Log) -->
+    <div id="ksMetricsPanel" class="hidden bg-[#FAF6F0] border-b border-[#E5D9C8] px-4 py-3 text-xs space-y-2 shrink-0">
+      <div class="flex items-center justify-between">
+        <span class="font-extrabold text-[#6B4423] uppercase tracking-wider text-[11px]">Statistik Latency &amp; Token</span>
+        <button id="ksResetMetricsBtn" type="button" class="text-[11px] font-bold text-rose-600 hover:underline">Reset</button>
+      </div>
+      <div class="flex items-center justify-between bg-white px-3 py-2 rounded-xl border border-[#EAE0D2]">
+        <span class="text-slate-600">Total Respons: <strong id="ksMetricCount" class="text-slate-900">0 kali</strong></span>
+        <span class="text-slate-600">Median: <strong id="ksMetricMedian" class="text-[#6B4423]">-</strong></span>
+      </div>
+      <div class="max-h-28 overflow-y-auto bg-white rounded-xl border border-slate-200 px-2.5 py-1.5">
+        <table class="w-full text-[11px] text-left">
+          <thead class="text-slate-400 border-b border-slate-100">
+            <tr>
+              <th class="py-1">#</th>
+              <th class="py-1">Latency</th>
+              <th class="py-1 text-right">In / Out / Total</th>
+            </tr>
+          </thead>
+          <tbody id="ksMetricTableBody" class="divide-y divide-slate-100 text-slate-700 font-mono">
+            <tr>
+              <td colspan="3" class="py-2 text-center font-sans text-slate-400">Belum ada data.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Area Percakapan -->
+    <div id="ksChatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F8F5F0] min-h-[290px] max-h-[380px]">
+      <div class="flex justify-start">
+        <div class="max-w-[88%] rounded-2xl rounded-tl-sm bg-white border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 shadow-sm space-y-1">
+          <p class="font-bold text-[#6B4423]">Kopi Senja Assistant</p>
+          <p class="leading-relaxed">Halo! Selamat datang di Kopi Senja. Ada yang bisa saya bantu seputar daftar menu, harga, stok, atau rekomendasi minuman dan makanan hari ini? Kamu juga bisa tekan ikon mikrofon untuk bertanya lewat suara.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Saran Pertanyaan Cepat Khas Kopi Senja -->
+    <div class="px-3.5 py-2 bg-white border-t border-slate-100 flex flex-wrap items-center gap-1.5 shrink-0">
+      <button type="button" class="ks-quick-btn px-2.5 py-1 rounded-full bg-[#FAF6F0] hover:bg-[#EFE6D8] border border-[#E5D9C8] text-[11px] font-semibold text-[#6B4423] transition"
+              data-q="Apa saja menu yang tersedia di Kopi Senja?">
+        Daftar menu
+      </button>
+      <button type="button" class="ks-quick-btn px-2.5 py-1 rounded-full bg-[#FAF6F0] hover:bg-[#EFE6D8] border border-[#E5D9C8] text-[11px] font-semibold text-[#6B4423] transition"
+              data-q="Menu kategori Kopi Susu apa saja dan berapa harganya?">
+        Menu Kopi Susu
+      </button>
+      <button type="button" class="ks-quick-btn px-2.5 py-1 rounded-full bg-[#FAF6F0] hover:bg-[#EFE6D8] border border-[#E5D9C8] text-[11px] font-semibold text-[#6B4423] transition"
+              data-q="Menu makanan berat apa yang stoknya masih tersedia?">
+        Cek stok makanan
+      </button>
+    </div>
+
+    <!-- Indikator Voice Mendengarkan -->
+    <div id="ksVoiceStatus" class="hidden px-3.5 py-1.5 bg-rose-50 border-t border-rose-200 flex items-center justify-between text-[11px] text-rose-700 font-semibold shrink-0">
+      <div class="flex items-center gap-2">
+        <span class="relative flex h-2.5 w-2.5">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-500 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-rose-600"></span>
+        </span>
+        <span id="ksVoiceStatusText">Mendengarkan (Bahasa Indonesia)... selesai bicara otomatis terkirim</span>
+      </div>
+    </div>
+
+    <!-- Form Input Pesan + Tombol Voice (id-ID) -->
+    <div class="p-3 bg-white border-t border-slate-200 flex items-center gap-2 shrink-0">
+      <button id="ksMicBtn" type="button" title="Tanya dengan suara (Bahasa Indonesia)"
+              class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-600 shrink-0 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z"/>
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8"/>
+        </svg>
+      </button>
+      <input id="ksChatInput" type="text"
+             placeholder="Tulis pesan atau tekan mic..."
+             class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs bg-slate-50 focus:bg-white focus:outline-none focus:border-[#6B4423]" />
+      <button id="ksSendBtn" type="button"
+              class="px-3.5 py-2.5 rounded-xl bg-[#6B4423] hover:bg-[#543419] text-white text-xs font-bold shrink-0 transition">
+        Kirim
+      </button>
+    </div>
+  </div>
+
+  <!-- Tombol Mengambang (Floating Launcher) di Pojok Kanan Bawah -->
+  <button id="ksChatLauncher" type="button"
+          class="group flex items-center gap-2.5 px-4 py-3 rounded-full bg-[#6B4423] hover:bg-[#543419] text-white shadow-xl border-2 border-amber-200/40 transition-all">
+    <span class="relative flex h-2.5 w-2.5">
+      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+      <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-400"></span>
+    </span>
+    <svg class="w-5 h-5 text-amber-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+    </svg>
+    <span class="text-xs font-extrabold tracking-wide">Tanya Kopi Senja</span>
+  </button>
+</div>
+
+<script>
+  (function () {
+    const launcher = document.getElementById('ksChatLauncher');
+    const chatWindow = document.getElementById('ksChatWindow');
+    const closeBtn = document.getElementById('ksCloseChatBtn');
+    const clearBtn = document.getElementById('ksClearChatBtn');
+    const toggleMetricsBtn = document.getElementById('ksToggleMetricsBtn');
+    const metricsPanel = document.getElementById('ksMetricsPanel');
+    const resetMetricsBtn = document.getElementById('ksResetMetricsBtn');
+    const messagesBox = document.getElementById('ksChatMessages');
+    const chatInput = document.getElementById('ksChatInput');
+    const sendBtn = document.getElementById('ksSendBtn');
+    const micBtn = document.getElementById('ksMicBtn');
+    const voiceStatus = document.getElementById('ksVoiceStatus');
+    const voiceStatusText = document.getElementById('ksVoiceStatusText');
+
+    const logCountBadge = document.getElementById('ksLogCountBadge');
+    const metricCount = document.getElementById('ksMetricCount');
+    const metricMedian = document.getElementById('ksMetricMedian');
+    const metricTableBody = document.getElementById('ksMetricTableBody');
+
+    const perfLogs = [];
+    let isSending = false;
+
+    function calcMedian(nums) {
+      if (!nums.length) return null;
+      const sorted = [...nums].sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return sorted.length % 2 !== 0
+        ? sorted[mid]
+        : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+    }
+
+    function renderMetrics() {
+      logCountBadge.textContent = String(perfLogs.length);
+      metricCount.textContent = `${perfLogs.length} kali`;
+      const med = calcMedian(perfLogs.map((x) => x.latencyMs));
+      metricMedian.textContent = med !== null ? `${med} ms` : '-';
+
+      if (!perfLogs.length) {
+        metricTableBody.innerHTML = '<tr><td colspan="3" class="py-2 text-center font-sans text-slate-400">Belum ada data.</td></tr>';
+        return;
+      }
+
+      metricTableBody.innerHTML = '';
+      perfLogs.forEach((item, idx) => {
+        const tr = document.createElement('tr');
+        const td1 = document.createElement('td');
+        td1.className = 'py-1 font-bold';
+        td1.textContent = String(idx + 1);
+
+        const td2 = document.createElement('td');
+        td2.className = 'py-1';
+        td2.textContent = `${item.latencyMs} ms`;
+
+        const td3 = document.createElement('td');
+        td3.className = 'py-1 text-right';
+        td3.textContent = item.total !== null ? `${item.inTok}/${item.outTok}/${item.total}` : 'N/A';
+
+        tr.appendChild(td1);
+        tr.appendChild(td2);
+        tr.appendChild(td3);
+        metricTableBody.appendChild(tr);
+      });
+    }
+
+    function scrollBottom() {
+      messagesBox.scrollTop = messagesBox.scrollHeight;
+    }
+
+    function appendUserBubble(text, viaVoice = false) {
+      const row = document.createElement('div');
+      row.className = 'flex justify-end';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'max-w-[85%] rounded-2xl rounded-tr-sm bg-[#0F172A] text-white px-3.5 py-2.5 text-xs leading-relaxed shadow-sm whitespace-pre-wrap break-words';
+      bubble.textContent = viaVoice ? `${text}` : text;
+
+      if (viaVoice) {
+        const tag = document.createElement('div');
+        tag.className = 'text-[10px] text-amber-300 mt-1 text-right font-medium';
+        tag.textContent = 'Dikirim via Suara (ID)';
+        bubble.appendChild(tag);
+      }
+
+      row.appendChild(bubble);
+      messagesBox.appendChild(row);
+      scrollBottom();
+    }
+
+    function appendAiBubble(data) {
+      const row = document.createElement('div');
+      row.className = 'flex justify-start';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'max-w-[90%] rounded-2xl rounded-tl-sm bg-white border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 shadow-sm space-y-2';
+
+      const title = document.createElement('p');
+      title.className = 'font-bold text-[#6B4423]';
+      title.textContent = 'Kopi Senja Assistant';
+
+      const body = document.createElement('p');
+      body.className = 'leading-relaxed whitespace-pre-line break-words';
+      body.textContent = data.reply;
+
+      const meta = document.createElement('div');
+      meta.className = 'pt-1.5 border-t border-slate-100 flex flex-wrap gap-1.5 text-[10px] font-mono text-slate-500';
+      const tok = data.tokenUsage || {};
+      const tokenText = tok.totalTokenCount != null
+        ? `Token: ${tok.promptTokenCount} in / ${tok.candidatesTokenCount} out (${tok.totalTokenCount} total)`
+        : 'Token: N/A';
+      meta.textContent = `Latency: ${data.latencyMs} ms | ${tokenText} | ${data.model}`;
+
+      bubble.appendChild(title);
+      bubble.appendChild(body);
+      bubble.appendChild(meta);
+      row.appendChild(bubble);
+      messagesBox.appendChild(row);
+      scrollBottom();
+    }
+
+    function appendErrorBubble(status, errorCode, message) {
+      const row = document.createElement('div');
+      row.className = 'flex justify-start';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'max-w-[90%] rounded-2xl rounded-tl-sm bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs text-rose-800 shadow-sm space-y-1';
+
+      const header = document.createElement('div');
+      header.className = 'flex items-center justify-between gap-2';
+
+      const label = document.createElement('span');
+      label.className = 'font-extrabold uppercase text-[10px]';
+      label.textContent = 'Kendala Layanan';
+
+      const badge = document.createElement('span');
+      badge.className = 'px-1.5 py-0.5 rounded bg-rose-100 font-mono text-[10px] font-bold';
+      badge.textContent = status ? `HTTP ${status} | ${errorCode}` : errorCode;
+
+      const msg = document.createElement('p');
+      msg.className = 'font-semibold leading-relaxed';
+      msg.textContent = message;
+
+      header.appendChild(label);
+      header.appendChild(badge);
+      bubble.appendChild(header);
+      bubble.appendChild(msg);
+      row.appendChild(bubble);
+      messagesBox.appendChild(row);
+      scrollBottom();
+    }
+
+    function appendLoadingBubble() {
+      const row = document.createElement('div');
+      row.id = 'ksLoadingRow';
+      row.className = 'flex justify-start';
+
+      const bubble = document.createElement('div');
+      bubble.className = 'rounded-2xl rounded-tl-sm bg-white border border-slate-200 px-3.5 py-2 text-xs text-slate-400 italic shadow-sm';
+      bubble.textContent = 'Sedang mengetik...';
+
+      row.appendChild(bubble);
+      messagesBox.appendChild(row);
+      scrollBottom();
+    }
+
+    function removeLoadingBubble() {
+      const el = document.getElementById('ksLoadingRow');
+      if (el) el.remove();
+    }
+
+    launcher.addEventListener('click', () => {
+      chatWindow.classList.toggle('hidden');
+      if (!chatWindow.classList.contains('hidden')) {
+        chatInput.focus();
+      }
+    });
+
+    closeBtn.addEventListener('click', () => {
+      chatWindow.classList.add('hidden');
+    });
+
+    toggleMetricsBtn.addEventListener('click', () => {
+      metricsPanel.classList.toggle('hidden');
+    });
+
+    resetMetricsBtn.addEventListener('click', () => {
+      perfLogs.length = 0;
+      renderMetrics();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      messagesBox.innerHTML = `
+        <div class="flex justify-start">
+          <div class="max-w-[88%] rounded-2xl rounded-tl-sm bg-white border border-slate-200 px-3.5 py-2.5 text-xs text-slate-700 shadow-sm space-y-1">
+            <p class="font-bold text-[#6B4423]">Kopi Senja Assistant</p>
+            <p class="leading-relaxed">Percakapan baru dimulai. Silakan tanyakan menu, harga, atau stok Kopi Senja lewat ketikan maupun suara.</p>
+          </div>
+        </div>`;
+    });
+
+    // Klik saran cepat langsung mengirim pesan layaknya chatbot umum
+    document.querySelectorAll('.ks-quick-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (isSending) return;
+        chatInput.value = btn.dataset.q;
+        handleSend(false);
+      });
+    });
+
+    async function handleSend(viaVoice = false) {
+      const question = chatInput.value.trim();
+      if (!question || isSending) return;
+
+      isSending = true;
+      appendUserBubble(question, viaVoice);
+      chatInput.value = '';
+      sendBtn.disabled = true;
+      sendBtn.textContent = '...';
+      appendLoadingBubble();
+
+      try {
+        const res = await fetch('/api/chat/assistant', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ question }),
+        });
+        const payload = await res.json();
+        removeLoadingBubble();
+
+        if (!res.ok || !payload.success) {
+          appendErrorBubble(res.status, payload.errorCode || 'ERROR', payload.error || 'Gagal memproses permintaan AI.');
+          return;
+        }
+
+        const data = payload.data;
+        appendAiBubble(data);
+
+        const tok = data.tokenUsage || {};
+        perfLogs.push({
+          latencyMs: data.latencyMs,
+          inTok: tok.promptTokenCount ?? '-',
+          outTok: tok.candidatesTokenCount ?? '-',
+          total: tok.totalTokenCount ?? null,
+        });
+        renderMetrics();
+      } catch (err) {
+        removeLoadingBubble();
+        appendErrorBubble(0, 'NETWORK_ERROR', 'Tidak dapat terhubung ke server lokal. Pastikan server sedang berjalan.');
+      } finally {
+        isSending = false;
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Kirim';
+      }
+    }
+
+    sendBtn.addEventListener('click', () => handleSend(false));
+    chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        handleSend(false);
+      }
+    });
+
+    // === VOICE INPUT BAHASA INDONESIA (WEB SPEECH API - AUTO KIRIM) ===
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+    let capturedVoiceText = '';
+
+    function resetMicUI() {
+      micBtn.classList.remove('bg-rose-600', 'text-white', 'border-rose-600', 'animate-pulse');
+      micBtn.classList.add('bg-slate-100', 'text-slate-600', 'border-slate-200');
+      voiceStatus.classList.add('hidden');
+    }
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.lang = 'id-ID';
+      recognition.continuous = false;
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        isListening = true;
+        capturedVoiceText = '';
+        micBtn.classList.remove('bg-slate-100', 'text-slate-600', 'border-slate-200');
+        micBtn.classList.add('bg-rose-600', 'text-white', 'border-rose-600', 'animate-pulse');
+        voiceStatus.classList.remove('hidden');
+        voiceStatusText.textContent = 'Mendengarkan (Bahasa Indonesia)... selesai bicara otomatis terkirim';
+      };
+
+      recognition.onresult = (event) => {
+        let finalPart = '';
+        let interimPart = '';
+        for (let i = 0; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalPart += transcript;
+          } else {
+            interimPart += transcript;
+          }
+        }
+        capturedVoiceText = (finalPart || interimPart).trim();
+        chatInput.value = capturedVoiceText;
+      };
+
+      recognition.onerror = (event) => {
+        isListening = false;
+        capturedVoiceText = '';
+        resetMicUI();
+        if (event.error === 'not-allowed') {
+          appendErrorBubble(0, 'MIC_DENIED', 'Izin mikrofon ditolak browser. Klik ikon pengaturan di sebelah alamat URL lalu izinkan mikrofon.');
+        } else if (event.error !== 'no-speech' && event.error !== 'aborted') {
+          appendErrorBubble(0, 'VOICE_ERROR', `Gagal mengenali suara (${event.error}). Silakan coba lagi.`);
+        }
+      };
+
+      recognition.onend = () => {
+        const textToSend = capturedVoiceText.trim();
+        const shouldSend = isListening && textToSend.length > 0;
+        isListening = false;
+        capturedVoiceText = '';
+        resetMicUI();
+
+        if (shouldSend) {
+          chatInput.value = textToSend;
+          handleSend(true);
+        }
+      };
+
+      micBtn.addEventListener('click', () => {
+        if (isSending) return;
+        if (isListening) {
+          recognition.stop();
+        } else {
+          try {
+            recognition.start();
+          } catch (e) {
+            recognition.stop();
+          }
+        }
+      });
+    } else {
+      micBtn.title = 'Browser tidak mendukung fitur suara (gunakan Chrome atau Edge)';
+      micBtn.classList.add('opacity-50', 'cursor-not-allowed');
+      micBtn.addEventListener('click', () => {
+        appendErrorBubble(0, 'VOICE_UNSUPPORTED', 'Browser ini belum mendukung input suara. Gunakan Google Chrome atau Microsoft Edge.');
+      });
+    }
+  })();
+</script>
